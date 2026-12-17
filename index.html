@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>רומניה 2027: מה עושים? הציעו אטרקציות</title>
+<meta name="description" content="מתכנן אטרקציות משותף לטיול האחים ברנשטיין לרומניה, בראן, 4–8 ביולי 2027">
+<style>
+  :root{
+    --bg:#faf6ef; --card:#fffdf8; --ink:#3b2a1e; --muted:#7a675a;
+    --line:#e5d9c8; --brown:#4a3220; --brown2:#6b4a2f; --accent:#a05c2c;
+    --chip:#f1e7d7; --good:#4c6b3c; --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%}
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;line-height:1.2;margin:0}
+  a{color:var(--accent)}
+  .wrap{max-width:760px;margin:0 auto;padding:0 18px 56px}
+  .eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .hero{padding:28px 0 8px}
+  .hero img{width:100%;height:auto;border-radius:var(--radius);display:block;aspect-ratio:16/10;object-fit:cover}
+  .hero h1{font-size:clamp(32px,8vw,48px);margin:20px 0 8px}
+  .sub{color:var(--muted);font-size:19px;margin:0 0 14px}
+  .badge{display:inline-block;background:var(--brown);color:#fff8ee;border-radius:999px;
+    padding:6px 16px;font-size:15px;font-weight:600}
+  .intro{margin:16px 0 0}
+  section{padding:30px 0 6px;border-top:1px solid var(--line);margin-top:30px}
+  section h2{font-size:27px;margin-bottom:6px}
+  .hint{color:var(--muted);margin:0 0 16px}
+  .notice{background:#fdf3df;border:1px solid #ecd9ac;border-radius:14px;padding:12px 16px;
+    font-size:15px;margin-top:18px;display:none}
+  .notice.show{display:block}
+  .names{display:flex;flex-wrap:wrap;gap:10px}
+  .name-btn{border:1.5px solid var(--brown2);background:transparent;color:var(--brown);
+    border-radius:999px;padding:10px 22px;font-size:17px;cursor:pointer;font-family:inherit;min-height:48px}
+  .name-btn[aria-pressed="true"]{background:var(--brown);color:#fff8ee}
+  .btn{background:var(--brown);color:#fff8ee;border:none;border-radius:999px;
+    padding:12px 26px;font-size:17px;font-weight:600;cursor:pointer;font-family:inherit;min-height:50px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--brown);border:1.5px solid var(--brown2)}
+  .btn.small{padding:8px 18px;font-size:15px;min-height:42px}
+  form.add{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;display:none;margin-top:16px}
+  form.add.open{display:block}
+  label{display:block;font-size:15px;font-weight:600;margin:14px 0 5px}
+  label:first-child{margin-top:0}
+  input,select,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;
+    font-size:17px;font-family:inherit;background:#fff;color:var(--ink)}
+  textarea{resize:vertical;min-height:64px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .form-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;margin:0 0 22px}
+  .card img.photo{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--chip)}
+  .card-body{padding:18px 20px 20px}
+  .card h3{font-size:23px;margin-bottom:8px}
+  .meta{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+  .tag{background:var(--chip);border-radius:999px;padding:3px 12px;font-size:14px;color:var(--brown)}
+  .facts{margin:0 0 10px;padding:0;list-style:none}
+  .facts li{padding:3px 0}
+  .note{color:var(--muted);margin:0 0 14px}
+  .links{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:16px;font-size:16px}
+  .card-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .like-btn{border:1.5px solid var(--brown2);background:transparent;color:var(--brown);
+    border-radius:999px;padding:9px 20px;font-size:16px;cursor:pointer;font-family:inherit;min-height:46px}
+  .like-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .like-btn:disabled{opacity:.45;cursor:not-allowed}
+  .liked-by{font-size:14px;color:var(--muted);width:100%}
+  .comments{display:none;border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+  .comments.open{display:block}
+  .comment{padding:8px 0;border-bottom:1px dashed var(--line)}
+  .comment:last-of-type{border-bottom:none}
+  .comment b{color:var(--brown)}
+  .comment time{color:var(--muted);font-size:13px}
+  .comment-form{display:flex;gap:8px;margin-top:12px}
+  .comment-form input{flex:1}
+  .day{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 20px;margin-bottom:18px}
+  .day h3{font-size:22px;margin-bottom:12px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;
+    padding:8px 16px;font-size:15px;cursor:pointer;font-family:inherit;min-height:44px}
+  .chip[aria-pressed="true"]{background:var(--brown);border-color:var(--brown);color:#fff8ee}
+  .estimate{margin:14px 0 0;color:var(--muted)}
+  .estimate b{color:var(--ink)}
+  footer{border-top:1px solid var(--line);margin-top:36px;padding-top:22px;color:var(--muted);font-size:15px}
+  .status{font-size:15px;color:var(--good);min-height:22px;margin-top:10px}
+  .status.err{color:#a33}
+  @media (max-width:480px){ .grid2{grid-template-columns:1fr} body{font-size:16px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Bran_Castle%2C_Romania_%285681216495%29.jpg/1280px-Bran_Castle%2C_Romania_%285681216495%29.jpg" alt="טירת בראן" fetchpriority="high">
+    <p class="eyebrow" style="margin-top:22px">טיול אחים · 4–8 ביולי 2027</p>
+    <h1>האחים ברנשטיין ברומניה</h1>
+    <p class="sub">שבעה אחים, הרי הקרפטים, ארבעה ימים של אטרקציות.</p>
+    <span class="badge">הצעות עד 31.1.2027</span>
+    <p class="intro">נוסעים לבראן ב־4–8 ביולי 2027 וישנים ב־Vila Emirage,
+      Strada Iancu Gonțea 140A, Bran. כאן מציעים אטרקציות, עושים לייק,
+      מגיבים ומתכננים את הימים — ואחרי סגירת ההצעות תיפתח הצבעה מדורגת.</p>
+    <div class="notice" id="demoNotice" role="status">
+      מצב הדגמה: השמירה המשותפת תופעל אחרי הרצת קובץ ה־SQL ב־Supabase.
+      בינתיים הכול עובד ונשמר רק במכשיר הזה.
+    </div>
+  </header>
+
+  <section aria-labelledby="whoTitle">
+    <p class="eyebrow">שלב ראשון</p>
+    <h2 id="whoTitle">קודם כול — מי אתה?</h2>
+    <p class="hint">בוחרים שם כדי להציע, לעשות לייק ולהגיב. בלי סיסמה — סומכים אחד על השני.</p>
+    <div class="names" id="names"></div>
+  </section>
+
+  <section aria-labelledby="addTitle">
+    <p class="eyebrow">יש רעיון?</p>
+    <h2 id="addTitle">הוספת הצעה</h2>
+    <p class="hint">חובה רק קישור. שם, קטגוריה ושאר הפרטים אפשר להשאיר למארגן להשלים.</p>
+    <button class="btn" id="toggleAdd" type="button">הוספת הצעה</button>
+    <form class="add" id="addForm" novalidate>
+      <label for="fUrl">קישור לאטרקציה *</label>
+      <input id="fUrl" type="url" inputmode="url" placeholder="https://…" required>
+      <label for="fName">שם האטרקציה</label>
+      <input id="fName" type="text" placeholder="אם לא ממלאים, ניקח מהקישור">
+      <div class="grid2">
+        <div>
+          <label for="fCategory">קטגוריה</label>
+          <select id="fCategory">
+            <option value="">—</option><option>טבע</option><option>אקסטרים</option>
+            <option>תרבות</option><option>אוכל</option><option>קניות</option><option>אחר</option>
+          </select>
+        </div>
+        <div>
+          <label for="fEffort">רמת מאמץ</label>
+          <select id="fEffort">
+            <option value="">—</option><option>קל</option><option>בינוני</option><option>קשה</option>
+          </select>
+        </div>
+        <div>
+          <label for="fDrive">נסיעה מהווילה (דקות)</label>
+          <input id="fDrive" type="number" min="0" inputmode="numeric">
+        </div>
+        <div>
+          <label for="fDuration">משך (שעות)</label>
+          <input id="fDuration" type="number" min="0" step="0.5" inputmode="decimal">
+        </div>
+      </div>
+      <label for="fPrice">מחיר</label>
+      <input id="fPrice" type="text" placeholder="למשל: 100 ליי לאדם">
+      <label for="fNote">הערה קצרה</label>
+      <textarea id="fNote" placeholder="למה זה שווה?"></textarea>
+      <div class="form-actions">
+        <button class="btn" type="submit" id="submitAdd">שליחת הצעה</button>
+        <button class="btn ghost" type="button" id="cancelAdd">ביטול</button>
+      </div>
+      <p class="status" id="addStatus" role="status"></p>
+    </form>
+  </section>
+
+  <section aria-labelledby="listTitle">
+    <p class="eyebrow">ההצעות</p>
+    <h2 id="listTitle">כל ההצעות</h2>
+    <p class="hint" id="listHint">ממוין לפי מספר הלייקים.</p>
+    <div id="cards"><p class="hint">טוען…</p></div>
+  </section>
+
+  <section aria-labelledby="planTitle">
+    <p class="eyebrow">תכנון ימים</p>
+    <h2 id="planTitle">מה עושים בכל יום?</h2>
+    <p class="hint">מסמנים אטרקציות לכל יום. ההערכה גסה: נסיעה הלוך־חזור לאטרקציה
+      הרחוקה ביותר של היום + סכום משכי הפעילויות. אטרקציות בלי משך ידוע לא נספרות בהערכה.</p>
+    <div id="days"></div>
+    <button class="btn ghost" id="clearPlan" type="button">ניקוי התכנון</button>
+    <p class="status" id="planStatus" role="status"></p>
+  </section>
+
+  <footer>
+    <p>הצעות ועדכונים עד <b>31.1.2027</b>. אחר כך תיפתח הצבעה מדורגת על האטרקציות.</p>
+    <p>המחירים והזמנים הם הערכות מהתכנון — כדאי לוודא מול האתר הרשמי לפני הטיול.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+/* ===== הגדרות Supabase — ממלאים כאן ===== */
+const SUPABASE_URL = "https://ypteevcdbcotgyrezuqq.supabase.co";
+const SUPABASE_KEY = "sb_publishable_A9baxa9MiXjEBGUup4mPGQ_tXqJL2rI";
+/* ====================================== */
+
+const VILLA = "Vila Emirage, Strada Iancu Gonțea 140A, Bran, Romania";
+const BROTHERS = ["חגי","מאיר","אבידב","רפי","שעיה","דוד","הלל"];
+const DAYS = [
+  {day:"2027-07-05", label:"יום שני · 5.7"},
+  {day:"2027-07-06", label:"יום שלישי · 6.7"},
+  {day:"2027-07-07", label:"יום רביעי · 7.7"}
+];
+
+/* נתוני פתיחה — מוצגים גם לפני שהטבלאות נוצרות ב-Supabase */
+const SEED = [
+ {id:"atv-bran", name:"טרקטורונים/ריינג'רים בבראן–מויאצ'ו", category:"אקסטרים", effort:"בינוני",
+  proposer:"חגי", drive_min:8, duration_hours:3, price:"מ־250 ליי לרכב",
+  note:"מסלולי שטח בהרים סביב בראן ומויאצ'ו, קרוב מאוד לווילה.",
+  url:"https://www.atv-bran-moieciu.ro/", maps_query:"ATV Bran Moieciu Romania",
+  image_url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Four_wheeler.jpg/1280px-Four_wheeler.jpg"},
+ {id:"rafting-buzau", name:"רפטינג בנהר בוזאו (Green Adventure)", category:"אקסטרים", effort:"בינוני",
+  proposer:"חגי", drive_min:140, duration_hours:5, price:"250 ליי לאדם",
+  note:"המסלול הארוך ברומניה, עם מדריכים מוסמכים. יום מלא — הנסיעה ארוכה.",
+  url:"https://www.greenadventure.ro/en/teambuilding/adventure-package/", maps_query:"Green Adventure rafting Buzau Nehoiu",
+  image_url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Rafter_completes_a_rapids_section_on_Rafting_the_Birch_Creek_Wild_and_Scenic_River_%2819173046179%29.jpg/1280px-Rafter_completes_a_rapids_section_on_Rafting_the_Birch_Creek_Wild_and_Scenic_River_%2819173046179%29.jpg"},
+ {id:"zarnesti-gorge", name:"ערוץ זרנשטי (Zărnești Gorge)", category:"טבע", effort:"קל",
+  proposer:"חגי", drive_min:40, duration_hours:2.5, price:"10 ליי",
+  note:"קניון צר בין קירות גיר אנכיים בפארק פיאטרה קראיולוי. הליכה קלה הלוך־חזור.",
+  url:"https://pcrai.ro", maps_query:"Prapastiile Zarnestilor",
+  image_url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Prapastiile_Zarnestilor.jpg/1280px-Prapastiile_Zarnestilor.jpg"},
+ {id:"transfagarasan", name:"כביש טרנספגרשן ובלאה", category:"טבע", effort:"קל",
+  proposer:"חגי", drive_min:150, duration_hours:null, price:"הכביש חינם",
+  note:"אחד הכבישים היפים בעולם, עד אגם בלאה בגובה 2,034 מ'. משך היום עוד לא נקבע.",
+  url:"https://balealac.ro", maps_query:"Balea Lake Transfagarasan",
+  image_url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/RO_B_Transfagarasan_view_towards_the_north_from_Balea_Lake_1.jpg/1280px-RO_B_Transfagarasan_view_towards_the_north_from_Balea_Lake_1.jpg"},
+ {id:"bran-castle", name:"טירת בראן", category:"תרבות", effort:"קל",
+  proposer:"חגי", drive_min:3, duration_hours:null, price:"100 ליי",
+  note:"הטירה של דרקולה, שלוש דקות מהווילה. כדאי לקנות כרטיסים מראש באתר הרשמי.",
+  url:"https://bran-castle.com/pages/plan-your-visit", maps_query:"Bran Castle",
+  image_url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Bran_Castle%2C_Romania_%285681216495%29.jpg/1280px-Bran_Castle%2C_Romania_%285681216495%29.jpg"},
+ {id:"libearty", name:"שמורת הדובים ליבארטי, זרנשטי", category:"טבע", effort:"קל",
+  proposer:"חגי", drive_min:40, duration_hours:null, price:"מ־95 ליי",
+  note:"סיור מודרך בבוקר בין דובים שניצלו. סגור בימי שני — לא לשבץ ליום שני.",
+  url:"https://www.ampbears.ro/en/bear-sanctuary", maps_query:"Libearty Bear Sanctuary Zarnesti",
+  image_url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Libearty_Bear_Sanctuary_1230781.jpg/1280px-Libearty_Bear_Sanctuary_1230781.jpg"},
+ {id:"parc-aventura", name:"פארק חבלים Parc Aventura בראשוב", category:"אקסטרים", effort:"בינוני",
+  proposer:"חגי", drive_min:45, duration_hours:2, price:"125 ליי",
+  note:"מסלולי חבלים ואומגות ביער ליד אגם נואה, בכל רמות הקושי.",
+  url:"https://www.parc-aventura.ro/en/", maps_query:"Parc Aventura Brasov",
+  image_url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Rheinfall_Seilpark_1.jpg/1280px-Rheinfall_Seilpark_1.jpg"},
+ {id:"seven-ladders", name:"קניון שבעת הסולמות", category:"טבע", effort:"בינוני",
+  proposer:"חגי", drive_min:50, duration_hours:2.5, price:"25 ליי",
+  note:"מטפסים בסולמות מתכת לצד מפלים בקניון צר ליד בראשוב. להביא מזומן.",
+  url:"https://canionul7scari.ro/", maps_query:"Canionul Sapte Scari",
+  image_url:"https://upload.wikimedia.org/wikipedia/commons/6/69/Canionul_Sapte_Scari.jpg"}
+];
+const SEED_LIKES = [
+  {attraction_id:"atv-bran", name:"שעיה"},
+  {attraction_id:"rafting-buzau", name:"שעיה"}
+];
+
+/* ---------- מצב ---------- */
+let me = localStorage.getItem("romania_name") || "";
+let attractions = [], likes = [], comments = [], plan = []; // plan: {day, attraction_id}
+let sb = null, shared = false;
+const openComments = new Set();
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const likesOf = id => likes.filter(l => l.attraction_id === id);
+const commentsOf = id => comments.filter(c => c.attraction_id === id)
+  .sort((a,b) => String(a.created_at).localeCompare(String(b.created_at)));
+
+function fmtDrive(min){
+  if (min == null || min === "") return null;
+  min = Number(min);
+  if (min < 60) return min + " דק' נסיעה מהווילה";
+  const h = Math.floor(min/60), m = min%60;
+  return h + ":" + String(m).padStart(2,"0") + " נסיעה מהווילה";
+}
+function fmtHours(h){
+  if (h == null || h === "") return null;
+  h = Number(h);
+  return (Number.isInteger(h) ? h : h.toFixed(1)) + " שעות";
+}
+function mapsUrl(a){
+  const dest = a.maps_query || a.name;
+  return "https://www.google.com/maps/dir/?api=1&origin=" +
+    encodeURIComponent(VILLA) + "&destination=" + encodeURIComponent(dest);
+}
+function needName(){
+  if (me) return false;
+  document.querySelector("#whoTitle").scrollIntoView({behavior:"smooth"});
+  alert("קודם בוחרים שם למעלה 🙂");
+  return true;
+}
+
+/* ---------- שמירה מקומית (מצב הדגמה) ---------- */
+function saveLocal(){
+  if (shared) return;
+  localStorage.setItem("romania_local", JSON.stringify({attractions, likes, comments, plan}));
+}
+function loadLocal(){
+  try {
+    const raw = localStorage.getItem("romania_local");
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    attractions = d.attractions; likes = d.likes; comments = d.comments; plan = d.plan;
+    return Array.isArray(attractions) && attractions.length > 0;
+  } catch(e){ return false; }
+}
+
+/* ---------- טעינה ---------- */
+async function init(){
+  renderNames();
+  if (window.supabase && SUPABASE_URL && SUPABASE_KEY){
+    try {
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      const [a, l, c, p] = await Promise.all([
+        sb.from("attractions").select("*"),
+        sb.from("likes").select("*"),
+        sb.from("comments").select("*").order("created_at"),
+        sb.from("day_plan").select("*")
+      ]);
+      if (!a.error && !l.error && !c.error && !p.error && a.data && a.data.length){
+        attractions = a.data; likes = l.data || []; comments = c.data || []; plan = p.data || [];
+        shared = true;
+      }
+    } catch(e){ /* נופלים למצב הדגמה */ }
+  }
+  if (!shared){
+    if (!loadLocal()){
+      attractions = SEED.slice(); likes = SEED_LIKES.slice(); comments = []; plan = [];
+    }
+    $("#demoNotice").classList.add("show");
+  }
+  renderAll();
+}
+
+/* ---------- רינדור ---------- */
+function renderNames(){
+  $("#names").innerHTML = BROTHERS.map(n =>
+    `<button type="button" class="name-btn" data-name="${esc(n)}" aria-pressed="${me===n}">${esc(n)}</button>`
+  ).join("");
+  document.querySelectorAll(".name-btn").forEach(b => b.addEventListener("click", () => {
+    me = (me === b.dataset.name) ? "" : b.dataset.name;
+    if (me) localStorage.setItem("romania_name", me); else localStorage.removeItem("romania_name");
+    renderAll();
+  }));
+}
+
+function renderCards(){
+  const sorted = attractions.slice().sort((x,y) =>
+    likesOf(y.id).length - likesOf(x.id).length ||
+    String(x.name).localeCompare(String(y.name), "he"));
+  $("#listTitle").textContent = `כל ההצעות (${sorted.length})`;
+  $("#cards").innerHTML = sorted.map(a => {
+    const ls = likesOf(a.id), mine = me && ls.some(l => l.name === me);
+    const cs = commentsOf(a.id);
+    const tags = [a.category, a.effort ? "מאמץ " + a.effort : null,
+                  a.proposer ? "הציע: " + a.proposer : null].filter(Boolean);
+    const facts = [fmtDrive(a.drive_min),
+                   a.duration_hours != null ? "משך: כ־" + fmtHours(a.duration_hours) : "משך: יושלם על ידי המארגן",
+                   a.price ? "מחיר: " + a.price : null].filter(Boolean);
+    return `<article class="card">
+      ${a.image_url ? `<img class="photo" loading="lazy" src="${esc(a.image_url)}" alt="${esc(a.name)}">` : ""}
+      <div class="card-body">
+        <h3>${esc(a.name)}</h3>
+        <div class="meta">${tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+        <ul class="facts">${facts.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
+        ${a.note ? `<p class="note">${esc(a.note)}</p>` : ""}
+        <div class="links">
+          ${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">לאתר האטרקציה ↗</a>` : ""}
+          <a href="${esc(mapsUrl(a))}" target="_blank" rel="noopener">מסלול מהווילה במפות ↗</a>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="like-btn" data-like="${esc(a.id)}" aria-pressed="${!!mine}"
+            ${me ? "" : "disabled title='קודם בוחרים שם'"}>❤ לייק (${ls.length})</button>
+          <button type="button" class="btn ghost small" data-comments="${esc(a.id)}">
+            תגובות (${cs.length})</button>
+          ${ls.length ? `<span class="liked-by">אהבו: ${esc(ls.map(l=>l.name).join(", "))}</span>` : ""}
+        </div>
+        <div class="comments ${openComments.has(a.id) ? "open" : ""}" id="comments-${esc(a.id)}">
+          ${cs.length ? cs.map(c => `<div class="comment"><b>${esc(c.name)}</b>
+            <time>${esc(new Date(c.created_at).toLocaleDateString("he-IL"))}</time><br>${esc(c.body)}</div>`).join("")
+            : `<p class="hint">אין תגובות עדיין.</p>`}
+          <form class="comment-form" data-comment-form="${esc(a.id)}">
+            <input type="text" maxlength="500" placeholder="תגובה…" aria-label="תגובה">
+            <button class="btn small" type="submit">שליחה</button>
+          </form>
+        </div>
+      </div>
+    </article>`;
+  }).join("") || `<p class="hint">אין הצעות עדיין — תהיו הראשונים.</p>`;
+
+  document.querySelectorAll("[data-like]").forEach(b =>
+    b.addEventListener("click", () => toggleLike(b.dataset.like)));
+  document.querySelectorAll("[data-comments]").forEach(b =>
+    b.addEventListener("click", () => {
+      const id = b.dataset.comments;
+      openComments.has(id) ? openComments.delete(id) : openComments.add(id);
+      renderCards();
+    }));
+  document.querySelectorAll("[data-comment-form]").forEach(f =>
+    f.addEventListener("submit", ev => {
+      ev.preventDefault();
+      const input = f.querySelector("input");
+      addComment(f.dataset.commentForm, input.value.trim());
+    }));
+}
+
+function renderDays(){
+  $("#days").innerHTML = DAYS.map(d => {
+    const chosen = plan.filter(p => p.day === d.day).map(p => p.attraction_id);
+    const sel = attractions.filter(a => chosen.includes(a.id));
+    let est = "";
+    if (sel.length){
+      const farthest = Math.max(0, ...sel.map(a => Number(a.drive_min) || 0));
+      const known = sel.filter(a => a.duration_hours != null);
+      const unknown = sel.length - known.length;
+      const totalMin = farthest * 2 + known.reduce((s,a) => s + Number(a.duration_hours) * 60, 0);
+      const h = Math.floor(totalMin/60), m = Math.round(totalMin%60);
+      est = `<p class="estimate">הערכה גסה ליום: <b>כ־${h}${m ? ":" + String(m).padStart(2,"0") : ""} שעות</b>
+        (נסיעה הלוך־חזור לרחוקה ביותר: ${fmtDrive(farthest)?.replace(" מהווילה","") || "—"} לכל כיוון
+        + פעילויות${unknown ? `; ${unknown} אטרקציות בלי משך ידוע לא נספרו` : ""}).</p>`;
+    } else {
+      est = `<p class="estimate">עוד לא נבחר כלום ליום הזה.</p>`;
+    }
+    return `<div class="day"><h3>${esc(d.label)}</h3>
+      <div class="chips">${attractions.map(a =>
+        `<button type="button" class="chip" data-day="${d.day}" data-attr="${esc(a.id)}"
+          aria-pressed="${chosen.includes(a.id)}">${esc(a.name)}</button>`).join("")}</div>
+      ${est}</div>`;
+  }).join("");
+  document.querySelectorAll(".chip").forEach(ch =>
+    ch.addEventListener("click", () => togglePlan(ch.dataset.day, ch.dataset.attr)));
+}
+
+function renderAll(){ renderNames(); renderCards(); renderDays(); }
+
+/* ---------- פעולות ---------- */
+async function toggleLike(id){
+  if (needName()) return;
+  const existing = likes.find(l => l.attraction_id === id && l.name === me);
+  if (shared){
+    const q = existing
+      ? sb.from("likes").delete().eq("attraction_id", id).eq("name", me)
+      : sb.from("likes").insert({attraction_id:id, name:me});
+    const {error} = await q;
+    if (error){ alert("לא הצלחנו לשמור את הלייק. נסו שוב."); return; }
+  }
+  likes = existing ? likes.filter(l => l !== existing)
+                   : likes.concat({attraction_id:id, name:me});
+  saveLocal(); renderCards(); renderDays();
+}
+
+async function addComment(id, body){
+  if (!body || needName()) return;
+  const row = {attraction_id:id, name:me, body, created_at:new Date().toISOString()};
+  if (shared){
+    const {data, error} = await sb.from("comments")
+      .insert({attraction_id:id, name:me, body}).select().single();
+    if (error){ alert("לא הצלחנו לשמור את התגובה. נסו שוב."); return; }
+    if (data) row.created_at = data.created_at;
+  }
+  comments.push(row); openComments.add(id);
+  saveLocal(); renderCards();
+}
+
+async function togglePlan(day, id){
+  const existing = plan.find(p => p.day === day && p.attraction_id === id);
+  if (shared){
+    const q = existing
+      ? sb.from("day_plan").delete().eq("day", day).eq("attraction_id", id)
+      : sb.from("day_plan").insert({day, attraction_id:id});
+    const {error} = await q;
+    if (error){ $("#planStatus").textContent = "לא הצלחנו לשמור את התכנון."; return; }
+  }
+  plan = existing ? plan.filter(p => p !== existing) : plan.concat({day, attraction_id:id});
+  saveLocal(); renderDays();
+}
+
+$("#clearPlan").addEventListener("click", async () => {
+  if (!plan.length) return;
+  if (!confirm("לנקות את כל תכנון הימים?")) return;
+  if (shared){
+    const {error} = await sb.from("day_plan").delete().in("day", DAYS.map(d => d.day));
+    if (error){ $("#planStatus").textContent = "לא הצלחנו לנקות."; return; }
+  }
+  plan = []; saveLocal(); renderDays();
+  $("#planStatus").textContent = "התכנון נוקה.";
+});
+
+/* ---------- טופס הוספה ---------- */
+const addForm = $("#addForm");
+$("#toggleAdd").addEventListener("click", () => {
+  if (needName()) return;
+  addForm.classList.toggle("open");
+  if (addForm.classList.contains("open")) $("#fUrl").focus();
+});
+$("#cancelAdd").addEventListener("click", () => addForm.classList.remove("open"));
+
+addForm.addEventListener("submit", async ev => {
+  ev.preventDefault();
+  if (needName()) return;
+  const status = $("#addStatus");
+  let url = $("#fUrl").value.trim();
+  if (!url){ status.textContent = "חובה להזין קישור."; status.className = "status err"; return; }
+  if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+  let name = $("#fName").value.trim();
+  if (!name){ try { name = new URL(url).hostname.replace(/^www\./,""); } catch(e){ name = "הצעה חדשה"; } }
+  const num = v => v === "" ? null : Number(v);
+  const row = {
+    id: "a-" + Date.now().toString(36) + Math.random().toString(36).slice(2,7),
+    name, url, proposer: me,
+    category: $("#fCategory").value || null,
+    effort: $("#fEffort").value || null,
+    drive_min: num($("#fDrive").value),
+    duration_hours: num($("#fDuration").value),
+    price: $("#fPrice").value.trim() || null,
+    note: $("#fNote").value.trim() || null,
+    image_url: null, maps_query: name
+  };
+  $("#submitAdd").disabled = true;
+  if (shared){
+    const {error} = await sb.from("attractions").insert(row);
+    if (error){
+      status.textContent = "לא הצלחנו לשמור את ההצעה. נסו שוב.";
+      status.className = "status err"; $("#submitAdd").disabled = false; return;
+    }
+  }
+  attractions.push(row); saveLocal();
+  addForm.reset(); addForm.classList.remove("open");
+  $("#submitAdd").disabled = false;
+  status.textContent = ""; renderAll();
+  document.querySelector("#listTitle").scrollIntoView({behavior:"smooth"});
+});
+
+init();
+</script>
+</body>
+</html>
