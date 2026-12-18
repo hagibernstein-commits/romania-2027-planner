@@ -84,6 +84,31 @@
   .chip{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;
     padding:8px 16px;font-size:15px;cursor:pointer;font-family:inherit;min-height:44px}
   .chip[aria-pressed="true"]{background:var(--brown);border-color:var(--brown);color:#fff8ee}
+  .gallery{position:relative;background:var(--chip)}
+  .gallery img.photo{cursor:zoom-in}
+  .gal-btn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;
+    border-radius:50%;border:none;background:rgba(59,42,30,.72);color:#fff8ee;
+    font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .gal-prev{inset-inline-start:10px} .gal-next{inset-inline-end:10px}
+  .gal-count{position:absolute;bottom:10px;inset-inline-end:12px;background:rgba(59,42,30,.72);
+    color:#fff8ee;border-radius:999px;padding:2px 12px;font-size:14px}
+  .thumbs{display:flex;gap:8px;padding:10px 14px 0}
+  .thumbs button{border:2px solid transparent;border-radius:10px;padding:0;background:none;cursor:pointer;overflow:hidden}
+  .thumbs button[aria-current="true"]{border-color:var(--accent)}
+  .thumbs img{width:72px;height:48px;object-fit:cover;display:block}
+  .lightbox{position:fixed;inset:0;background:rgba(30,20,12,.92);display:none;
+    align-items:center;justify-content:center;z-index:50;padding:18px}
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:100%;max-height:88vh;border-radius:12px}
+  .lightbox .close{position:absolute;top:14px;inset-inline-end:14px;width:48px;height:48px;
+    border-radius:50%;border:none;background:rgba(255,248,238,.16);color:#fff8ee;font-size:26px;cursor:pointer}
+  .day-context{color:var(--brown);background:var(--chip);border-radius:12px;
+    padding:10px 14px;margin:0 0 12px;font-size:15px}
+  .timeline{margin:0 0 14px;padding:0;list-style:none;font-size:15px;color:var(--muted)}
+  .timeline li{padding:2px 0}
+  .timeline b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .warn{background:#fbe9e4;border:1px solid #eec0b2;color:#7c2d12;border-radius:12px;
+    padding:10px 14px;margin:12px 0 0;font-size:15px}
   .estimate{margin:14px 0 0;color:var(--muted)}
   .estimate b{color:var(--ink)}
   footer{border-top:1px solid var(--line);margin-top:36px;padding-top:22px;color:var(--muted);font-size:15px}
@@ -172,7 +197,7 @@
   <section aria-labelledby="planTitle">
     <p class="eyebrow">תכנון ימים</p>
     <h2 id="planTitle">מה עושים בכל יום?</h2>
-    <p class="hint">מסמנים אטרקציות לכל יום. ההערכה גסה: נסיעה הלוך־חזור לאטרקציה
+    <p class="hint">מסמנים אטרקציות לכל יום — כולל יום ההגעה ויום החזרה, עם חלונות זמן נגזרים מהטיסות. ההערכה גסה: נסיעה הלוך־חזור לאטרקציה
       הרחוקה ביותר של היום + סכום משכי הפעילויות. אטרקציות בלי משך ידוע לא נספרות בהערכה.</p>
     <div id="days"></div>
     <button class="btn ghost" id="clearPlan" type="button">ניקוי התכנון</button>
@@ -183,6 +208,11 @@
     <p>הצעות ועדכונים עד <b>31.1.2027</b>. אחר כך תיפתח הצבעה מדורגת על האטרקציות.</p>
     <p>המחירים והזמנים הם הערכות מהתכנון — כדאי לוודא מול האתר הרשמי לפני הטיול.</p>
   </footer>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-label="תמונה מוגדלת">
+  <button class="close" id="lightboxClose" type="button" aria-label="סגירה">×</button>
+  <img id="lightboxImg" alt="">
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -196,9 +226,25 @@ const SUPABASE_KEY = "sb_publishable_A9baxa9MiXjEBGUup4mPGQ_tXqJL2rI";
 const VILLA = "Vila Emirage, Strada Iancu Gonțea 140A, Bran, Romania";
 const BROTHERS = ["חגי","מאיר","אבידב","רפי","שעיה","דוד","הלל"];
 const DAYS = [
-  {day:"2027-07-05", label:"יום שני · 5.7"},
-  {day:"2027-07-06", label:"יום שלישי · 6.7"},
-  {day:"2027-07-07", label:"יום רביעי · 7.7"}
+  {day:"2027-07-04", label:"יום ראשון · 4.7 · יום הגעה", short:true, windowHours:6.5,
+   context:"נחיתה 09:00 בבוקרשט · רכב 09:30 · הגעה לווילה ~12:30 · חלון פעילות ~13:30–20:00 — עדיף קרוב וקל.",
+   timeline:[["09:00","נחיתת LY573 בבוקרשט (OTP)"],
+             ["09:30","איסוף רכב שכור"],
+             ["~12:15–12:45","הגעה לווילה בבראן (נסיעה ~2.5 שעות)"],
+             ["13:30–20:00","חלון לאטרקציה קרובה וקלה אחרי התארגנות"]]},
+  {day:"2027-07-05", label:"יום שני · 5.7", windowHours:11,
+   context:"יום מלא · חלון פעילות ~09:00–20:00. שימו לב: שמורת הדובים סגורה בימי שני."},
+  {day:"2027-07-06", label:"יום שלישי · 6.7", windowHours:11,
+   context:"יום מלא · חלון פעילות ~09:00–20:00."},
+  {day:"2027-07-07", label:"יום רביעי · 7.7", windowHours:11,
+   context:"יום מלא · חלון פעילות ~09:00–20:00."},
+  {day:"2027-07-08", label:"יום חמישי · 8.7 · יום חזרה", short:true, windowHours:6.5,
+   context:"חלון פעילות ~09:00–15:30 · יציאה מהווילה עד ~16:00 · בטרמינל 19:00 · טיסה 22:20.",
+   timeline:[["09:00–15:30","חלון לאטרקציות, עדיף קרובות לווילה"],
+             ["~16:00","יציאה אחרונה הגיונית מהווילה (16:15 לכל המאוחר)"],
+             ["19:00","בטרמינל OTP — החזרת הרכב מוזמנת ל־19:30, כדאי לבדוק הקדמה"],
+             ["22:20","טיסת LY572 חזרה"],
+             ["הערה","עצירה בדרך (טירת פלש בסינאיה / Therme ליד השדה) רק אם יוצאים מוקדם יותר"]]}
 ];
 
 /* נתוני פתיחה — מוצגים גם לפני שהטבלאות נוצרות ב-Supabase */
@@ -248,6 +294,48 @@ const SEED_LIKES = [
   {attraction_id:"atv-bran", name:"שעיה"},
   {attraction_id:"rafting-buzau", name:"שעיה"}
 ];
+/* גלריות תמונות לאטרקציות הפתיחה (Wikimedia Commons) — הראשונה היא התמונה הראשית */
+const PHOTOS = {
+ "atv-bran":[
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Four_wheeler.jpg/1280px-Four_wheeler.jpg",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Through_the_dirt_%2850015093543%29.jpg/1280px-Through_the_dirt_%2850015093543%29.jpg",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/20070630-FS-LandBetweenTheLakes-005_%2816390518804%29.jpg/1280px-20070630-FS-LandBetweenTheLakes-005_%2816390518804%29.jpg"],
+ "rafting-buzau":[
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Rafter_completes_a_rapids_section_on_Rafting_the_Birch_Creek_Wild_and_Scenic_River_%2819173046179%29.jpg/1280px-Rafter_completes_a_rapids_section_on_Rafting_the_Birch_Creek_Wild_and_Scenic_River_%2819173046179%29.jpg",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/White_water_rafting%2C_Rangitata_Valley%2C_NZ.jpg/1280px-White_water_rafting%2C_Rangitata_Valley%2C_NZ.jpg",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Sonkolyos%2C_Rafting_-_panoramio.jpg/1280px-Sonkolyos%2C_Rafting_-_panoramio.jpg"],
+ "zarnesti-gorge":[
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Prapastiile_Zarnestilor.jpg/1280px-Prapastiile_Zarnestilor.jpg",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Prapastiile_Zarnestilor_4.jpg/1280px-Prapastiile_Zarnestilor_4.jpg",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Prapastiile_Zarnestilor_2.jpg/1280px-Prapastiile_Zarnestilor_2.jpg"],
+ "transfagarasan":[
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/RO_B_Transfagarasan_view_towards_the_north_from_Balea_Lake_1.jpg/1280px-RO_B_Transfagarasan_view_towards_the_north_from_Balea_Lake_1.jpg",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/02.09.2025_Transfagarasan_1.JPG/1280px-02.09.2025_Transfagarasan_1.JPG",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Balea_lake_-_Romania_-_Landscape_photography_%2836060561864%29.jpg/1280px-Balea_lake_-_Romania_-_Landscape_photography_%2836060561864%29.jpg"],
+ "bran-castle":[
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Bran_Castle%2C_Romania_%285681216495%29.jpg/1280px-Bran_Castle%2C_Romania_%285681216495%29.jpg",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/20140628_Bran_Castle_02.jpg/1280px-20140628_Bran_Castle_02.jpg",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/-_Castelul_Bran_-_2018.jpg/1280px--_Castelul_Bran_-_2018.jpg"],
+ "libearty":[
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Libearty_Bear_Sanctuary_1230781.jpg/1280px-Libearty_Bear_Sanctuary_1230781.jpg",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Libearty_Bear_Sanctuary_1230801.jpg/1280px-Libearty_Bear_Sanctuary_1230801.jpg",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Libearty_Bear_Sanctuary_entrance%2C_Z%C4%83rne%C8%99ti%2C_2017.jpg/1280px-Libearty_Bear_Sanctuary_entrance%2C_Z%C4%83rne%C8%99ti%2C_2017.jpg"],
+ "parc-aventura":[
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Rheinfall_Seilpark_1.jpg/1280px-Rheinfall_Seilpark_1.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/d/de/Seilpark_Gantrisch_-_03.jpg",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Seilpark_Kloten_2022-12.jpg/1280px-Seilpark_Kloten_2022-12.jpg"],
+ "seven-ladders":[
+  "https://upload.wikimedia.org/wikipedia/commons/6/69/Canionul_Sapte_Scari.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/e/ea/Canion.jpg",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/RO_BV_Canionul_Tamina.jpg/1280px-RO_BV_Canionul_Tamina.jpg"]
+};
+const galleryIdx = {}; // attraction_id -> אינדקס תמונה נוכחי
+function photosOf(a){
+  const list = PHOTOS[a.id];
+  if (list && list.length) return list;
+  return a.image_url ? [a.image_url] : [];
+}
+
 
 /* ---------- מצב ---------- */
 let me = localStorage.getItem("romania_name") || "";
@@ -353,8 +441,19 @@ function renderCards(){
     const facts = [fmtDrive(a.drive_min),
                    a.duration_hours != null ? "משך: כ־" + fmtHours(a.duration_hours) : "משך: יושלם על ידי המארגן",
                    a.price ? "מחיר: " + a.price : null].filter(Boolean);
+    const photos = photosOf(a);
+    const gi = Math.min(galleryIdx[a.id] || 0, Math.max(photos.length - 1, 0));
+    const gallery = photos.length ? `<div class="gallery">
+        <img class="photo" loading="lazy" data-zoom="${esc(a.id)}" src="${esc(photos[gi])}" alt="${esc(a.name)} — תמונה ${gi+1} מתוך ${photos.length}">
+        ${photos.length > 1 ? `<button type="button" class="gal-btn gal-prev" data-gal="${esc(a.id)}" data-dir="-1" aria-label="תמונה קודמת">›</button>
+        <button type="button" class="gal-btn gal-next" data-gal="${esc(a.id)}" data-dir="1" aria-label="תמונה הבאה">‹</button>
+        <span class="gal-count">${gi+1}/${photos.length}</span>` : ""}
+      </div>
+      ${photos.length > 1 ? `<div class="thumbs">${photos.map((src,i) =>
+        `<button type="button" data-thumb="${esc(a.id)}" data-idx="${i}" aria-current="${i===gi}" aria-label="תמונה ${i+1}">
+           <img loading="lazy" src="${esc(src)}" alt=""></button>`).join("")}</div>` : ""}` : "";
     return `<article class="card">
-      ${a.image_url ? `<img class="photo" loading="lazy" src="${esc(a.image_url)}" alt="${esc(a.name)}">` : ""}
+      ${gallery}
       <div class="card-body">
         <h3>${esc(a.name)}</h3>
         <div class="meta">${tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
@@ -392,6 +491,24 @@ function renderCards(){
       openComments.has(id) ? openComments.delete(id) : openComments.add(id);
       renderCards();
     }));
+  document.querySelectorAll("[data-gal]").forEach(b =>
+    b.addEventListener("click", () => {
+      const a = attractions.find(x => x.id === b.dataset.gal);
+      const n = photosOf(a).length;
+      galleryIdx[a.id] = ((galleryIdx[a.id] || 0) + Number(b.dataset.dir) + n) % n;
+      renderCards();
+    }));
+  document.querySelectorAll("[data-thumb]").forEach(b =>
+    b.addEventListener("click", () => {
+      galleryIdx[b.dataset.thumb] = Number(b.dataset.idx);
+      renderCards();
+    }));
+  document.querySelectorAll("[data-zoom]").forEach(img =>
+    img.addEventListener("click", () => {
+      const lb = $("#lightbox"), li = $("#lightboxImg");
+      li.src = img.src; li.alt = img.alt;
+      lb.classList.add("open");
+    }));
   document.querySelectorAll("[data-comment-form]").forEach(f =>
     f.addEventListener("submit", ev => {
       ev.preventDefault();
@@ -417,11 +534,28 @@ function renderDays(){
     } else {
       est = `<p class="estimate">עוד לא נבחר כלום ליום הזה.</p>`;
     }
+    const warnings = [];
+    if (sel.length){
+      const farthest = Math.max(0, ...sel.map(a => Number(a.drive_min) || 0));
+      const knownH = sel.filter(a => a.duration_hours != null)
+        .reduce((sum,a) => sum + Number(a.duration_hours), 0);
+      const estH = farthest * 2 / 60 + knownH;
+      if (estH > d.windowHours)
+        warnings.push(`ההערכה (כ־${estH.toFixed(1)} שעות) חורגת מחלון הזמן של היום (כ־${d.windowHours} שעות) — כדאי להוריד אטרקציה.`);
+      if (d.short) sel.filter(a => Number(a.drive_min) > 60).forEach(a =>
+        warnings.push(`${a.name} רחוקה מהווילה (${fmtDrive(a.drive_min)}) — לא הגיוני ביום קצר של טיסה.`));
+      if (d.day === "2027-07-05" && chosen.includes("libearty"))
+        warnings.push("שמורת הדובים ליבארטי סגורה בימי שני — להזיז ליום אחר.");
+    }
     return `<div class="day"><h3>${esc(d.label)}</h3>
+      ${d.context ? `<p class="day-context">${esc(d.context)}</p>` : ""}
+      ${d.timeline ? `<ul class="timeline">${d.timeline.map(t =>
+        `<li><b>${esc(t[0])}</b> — ${esc(t[1])}</li>`).join("")}</ul>` : ""}
       <div class="chips">${attractions.map(a =>
         `<button type="button" class="chip" data-day="${d.day}" data-attr="${esc(a.id)}"
           aria-pressed="${chosen.includes(a.id)}">${esc(a.name)}</button>`).join("")}</div>
-      ${est}</div>`;
+      ${est}
+      ${warnings.map(w => `<p class="warn" role="alert">⚠ ${esc(w)}</p>`).join("")}</div>`;
   }).join("");
   document.querySelectorAll(".chip").forEach(ch =>
     ch.addEventListener("click", () => togglePlan(ch.dataset.day, ch.dataset.attr)));
@@ -525,6 +659,14 @@ addForm.addEventListener("submit", async ev => {
   $("#submitAdd").disabled = false;
   status.textContent = ""; renderAll();
   document.querySelector("#listTitle").scrollIntoView({behavior:"smooth"});
+});
+
+$("#lightboxClose").addEventListener("click", () => $("#lightbox").classList.remove("open"));
+$("#lightbox").addEventListener("click", ev => {
+  if (ev.target.id === "lightbox") ev.target.classList.remove("open");
+});
+document.addEventListener("keydown", ev => {
+  if (ev.key === "Escape") $("#lightbox").classList.remove("open");
 });
 
 init();
