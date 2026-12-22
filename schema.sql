@@ -98,40 +98,40 @@ values
   ('atv-bran', 'טרקטורונים/ריינג''רים בבראן–מויאצ''ו', 'אקסטרים', 'בינוני', 'חגי', 8, 3,
    'מ־250 ליי לרכב', 'מסלולי שטח בהרים סביב בראן ומויאצ''ו, קרוב מאוד לווילה.',
    'https://www.atv-bran-moieciu.ro/',
-   'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Four_wheeler.jpg/1280px-Four_wheeler.jpg',
+   null,
    'ATV Bran Moieciu Romania'),
   ('rafting-buzau', 'רפטינג בנהר בוזאו (Green Adventure)', 'אקסטרים', 'בינוני', 'חגי', 140, 5,
    '250 ליי לאדם', 'המסלול הארוך ברומניה, עם מדריכים מוסמכים. יום מלא — הנסיעה ארוכה.',
    'https://www.greenadventure.ro/en/teambuilding/adventure-package/',
-   'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Rafter_completes_a_rapids_section_on_Rafting_the_Birch_Creek_Wild_and_Scenic_River_%2819173046179%29.jpg/1280px-Rafter_completes_a_rapids_section_on_Rafting_the_Birch_Creek_Wild_and_Scenic_River_%2819173046179%29.jpg',
+   null,
    'Green Adventure rafting Buzau Nehoiu'),
   ('zarnesti-gorge', 'ערוץ זרנשטי (Zărnești Gorge)', 'טבע', 'קל', 'חגי', 40, 2.5,
-   '10 ליי', 'קניון צר בין קירות גיר אנכיים בפארק פיאטרה קראיולוי. הליכה קלה הלוך־חזור.',
+   '10 ליי לאדם', 'קניון צר בין קירות גיר אנכיים בפארק פיאטרה קראיולוי. הליכה קלה הלוך־חזור.',
    'https://pcrai.ro',
    'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Prapastiile_Zarnestilor.jpg/1280px-Prapastiile_Zarnestilor.jpg',
    'Prapastiile Zarnestilor'),
   ('transfagarasan', 'כביש טרנספגרשן ובלאה', 'טבע', 'קל', 'חגי', 150, null,
-   'הכביש חינם', 'אחד הכבישים היפים בעולם, עד אגם בלאה בגובה 2,034 מ''. משך היום עוד לא נקבע.',
+   'הכביש חינם', 'אחד הכבישים היפים בעולם, עד אגם בלאה בגובה 2,034 מ''. זה יום שלם של נסיעות — לא משלבים עם אטרקציה נוספת.',
    'https://balealac.ro',
    'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/RO_B_Transfagarasan_view_towards_the_north_from_Balea_Lake_1.jpg/1280px-RO_B_Transfagarasan_view_towards_the_north_from_Balea_Lake_1.jpg',
    'Balea Lake Transfagarasan'),
   ('bran-castle', 'טירת בראן', 'תרבות', 'קל', 'חגי', 3, null,
-   '100 ליי', 'הטירה של דרקולה, שלוש דקות מהווילה. כדאי לקנות כרטיסים מראש באתר הרשמי.',
+   '100 ליי לאדם', 'הטירה של דרקולה, שלוש דקות מהווילה. כדאי לקנות כרטיסים מראש באתר הרשמי.',
    'https://bran-castle.com/pages/plan-your-visit',
    'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Bran_Castle%2C_Romania_%285681216495%29.jpg/1280px-Bran_Castle%2C_Romania_%285681216495%29.jpg',
    'Bran Castle'),
   ('libearty', 'שמורת הדובים ליבארטי, זרנשטי', 'טבע', 'קל', 'חגי', 40, null,
-   'מ־95 ליי', 'סיור מודרך בבוקר בין דובים שניצלו. סגור בימי שני — לא לשבץ ליום שני.',
+   'מ־95 ליי לאדם', 'סיור מודרך בבוקר בין דובים שניצלו. סגור בימי שני — לא לשבץ ליום שני.',
    'https://www.ampbears.ro/en/bear-sanctuary',
    'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Libearty_Bear_Sanctuary_1230781.jpg/1280px-Libearty_Bear_Sanctuary_1230781.jpg',
    'Libearty Bear Sanctuary Zarnesti'),
   ('parc-aventura', 'פארק חבלים Parc Aventura בראשוב', 'אקסטרים', 'בינוני', 'חגי', 45, 2,
-   '125 ליי', 'מסלולי חבלים ואומגות ביער ליד אגם נואה, בכל רמות הקושי.',
+   '125 ליי לאדם', 'מסלולי חבלים ואומגות ביער ליד אגם נואה, בכל רמות הקושי.',
    'https://www.parc-aventura.ro/en/',
-   'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Rheinfall_Seilpark_1.jpg/1280px-Rheinfall_Seilpark_1.jpg',
+   null,
    'Parc Aventura Brasov'),
   ('seven-ladders', 'קניון שבעת הסולמות', 'טבע', 'בינוני', 'חגי', 50, 2.5,
-   '25 ליי', 'מטפסים בסולמות מתכת לצד מפלים בקניון צר ליד בראשוב. להביא מזומן.',
+   '25 ליי לאדם', 'מטפסים בסולמות מתכת לצד מפלים בקניון צר ליד בראשוב. להביא מזומן.',
    'https://canionul7scari.ro/',
    'https://upload.wikimedia.org/wikipedia/commons/6/69/Canionul_Sapte_Scari.jpg',
    'Canionul Sapte Scari')
@@ -142,3 +142,28 @@ insert into public.likes (attraction_id, name) values
   ('atv-bran', 'שעיה'),
   ('rafting-buzau', 'שעיה')
 on conflict do nothing;
+
+-- ---------- הגדרות תקציב וימי טיסה (משותפות) ----------
+-- מריצים שוב את כל הקובץ כדי להוסיף את הטבלה הזו לפרויקט קיים.
+-- עד אז האתר שומר את ההגדרות במכשיר בלבד ומציין זאת במפורש.
+create table if not exists public.trip_settings (
+  key        text primary key,
+  value      jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.trip_settings enable row level security;
+drop policy if exists "public read"   on public.trip_settings;
+drop policy if exists "public insert" on public.trip_settings;
+drop policy if exists "public update" on public.trip_settings;
+drop policy if exists "public delete" on public.trip_settings;
+create policy "public read"   on public.trip_settings for select to anon, authenticated using (true);
+create policy "public insert" on public.trip_settings for insert to anon, authenticated with check (true);
+create policy "public update" on public.trip_settings for update to anon, authenticated using (true) with check (true);
+create policy "public delete" on public.trip_settings for delete to anon, authenticated using (true);
+
+-- תיקוני זריעה: בלי תמונות גנריות של מקומות אחרים, וטרנספגרשאן = יום שלם
+update public.attractions set image_url = null
+ where id in ('atv-bran', 'rafting-buzau', 'parc-aventura');
+update public.attractions
+   set note = 'אחד הכבישים היפים בעולם, עד אגם בלאה בגובה 2,034 מ''. זה יום שלם של נסיעות — לא משלבים עם אטרקציה נוספת.'
+ where id = 'transfagarasan';
