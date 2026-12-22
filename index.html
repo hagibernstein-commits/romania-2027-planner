@@ -265,8 +265,9 @@
     <p class="hint">טיוטה לדיון ולהצבעה — לא סופית. בנויה על האילוצים: ליבארטי סגור ביום שני,
       טרנספגרשאן ורפטינג כל אחד יום מלא, וביום חמישי יוצאים מהווילה לא יאוחר מ־11:00.</p>
     <ul class="timeline">
-      <li><b>ראשון 4.7</b> — נחיתה 09:00, וילה סביב 13:00, התארגנות וקניות,
-        אחר הצהריים טירת בראן (קרובה לווילה, כ־2 שעות), ערב בבריכה ובסאונות.</li>
+      <li><b>ראשון 4.7</b> — נחיתה 09:00, נסיעה עם עצירה לארוחה וקניות בדרך,
+        כניסה לווילה מ־15:00, אחר הצהריים טירת בראן (קרובה לווילה, כ־2 שעות),
+        ערב בבריכה ובסאונות.</li>
       <li><b>שני 5.7</b> — בבוקר ATV בבראן–מואצ'ו (כ־3 שעות), אחר הצהריים
         Parc Aventura בראשוב (שעתיים) וסיבוב בעיר העתיקה.</li>
       <li><b>שלישי 6.7</b> — שמורת הדובים ליבארטי (שעתיים וחצי) + ערוץ זרנשטי
@@ -320,6 +321,7 @@
         <div><label for="setArrDrive">נסיעה לווילה (דקות)</label><input id="setArrDrive" type="number" min="0" inputmode="numeric"></div>
         <div><label for="setArrMargin">מרווח נסיעה נוסף (דקות)</label><input id="setArrMargin" type="number" min="0" inputmode="numeric"></div>
         <div><label for="setArrSettle">התארגנות בווילה (דקות)</label><input id="setArrSettle" type="number" min="0" inputmode="numeric"></div>
+        <div><label for="setArrCheckin">כניסה לווילה מ־</label><input id="setArrCheckin" type="time"></div>
         <div><label for="setArrEnd">סוף חלון הפעילות</label><input id="setArrEnd" type="time"></div>
         <div><label for="setBookedPickup">שעת איסוף בהזמנה (אם ידועה)</label><input id="setBookedPickup" type="time"></div>
       </div>
@@ -633,7 +635,7 @@ const DEFAULT_SETTINGS = {
   quantities: {"atv-bran":4}, /* שניים על כל טרקטורון, לפי המדריך; עריך */
   flight: {
     arrFlight:"09:00", arrExitMin:30, arrPickupMin:30, arrDriveMin:150,
-    arrMarginMin:30, arrSettleMin:30, arrEnd:"20:00", bookedPickup:"09:30",
+    arrMarginMin:30, arrSettleMin:30, arrEnd:"20:00", arrCheckin:"15:00", bookedPickup:"09:30",
     depFlight:"22:20", depTerminalMin:200, depReturnMin:30, depDriveMin:150,
     depMarginMin:30, depPrepMin:30, depStart:"09:00", depLatestLeave:"11:00", bookedReturn:"19:30",
     branch:"224E Calea Bucureștilor, Otopeni (OTP)", rentalNote:"Budget · VW Caravelle או דומה", bookingVerified:"yes"
@@ -755,9 +757,11 @@ function arrivalCalc(){
   const exit = landing + Number(f.arrExitMin || 0);
   const depart = exit + Number(f.arrPickupMin || 0);
   const villa = depart + Number(f.arrDriveMin || 0) + Number(f.arrMarginMin || 0);
-  const activityStart = villa + Number(f.arrSettleMin || 0);
+  const checkin = timeToMin(f.arrCheckin);
+  const activityStart = Math.max(villa, checkin ?? villa) + Number(f.arrSettleMin || 0);
   const activityEnd = timeToMin(f.arrEnd);
-  return {landing, exit, depart, villa, activityStart, activityEnd,
+  const gapMin = checkin != null ? Math.max(0, checkin - villa) : 0;
+  return {landing, exit, depart, villa, checkin, gapMin, activityStart, activityEnd,
           windowHours: Math.max(0, (activityEnd - activityStart) / 60)};
 }
 function departureCalc(){
@@ -1011,7 +1015,10 @@ function flightDayInfo(d){
         [minToTime(c.landing), "נחיתה בבוקרשט (שעת טיסה מהתכנון, עריכה למטה)"],
         [minToTime(c.exit), `יציאה מהטרמינל (+${f.arrExitMin} דקות מהנחיתה)`],
         [minToTime(c.depart), `סיום איסוף רכב ויציאה לדרך (+${f.arrPickupMin} דקות) · ${branchText()}`],
-        [minToTime(c.villa), `הגעה לווילה בבראן (נסיעה ${f.arrDriveMin} דקות + מרווח ${f.arrMarginMin} דקות)`],
+        [minToTime(c.villa), `הגעה לאזור בראן (נסיעה ${f.arrDriveMin} דקות + מרווח ${f.arrMarginMin} דקות)`],
+        ...(c.gapMin > 0 ? [[`${minToTime(c.villa)}–${minToTime(c.checkin)}`,
+          `עד הכניסה לווילה יש כ־${(c.gapMin/60).toFixed(1)} שעות — עצירה בדרך לארוחה, קניות או פעילות קרובה`]] : []),
+        [minToTime(c.checkin), "כניסה לווילה"],
         [`${minToTime(c.activityStart)}–${minToTime(c.activityEnd)}`,
          `חלון לאטרקציה קרובה וקלה אחרי ${f.arrSettleMin} דקות התארגנות`]
       ]};
@@ -1236,6 +1243,7 @@ const SETTING_FIELDS = [
   ["setArrDrive", () => settings.flight.arrDriveMin, v => settings.flight.arrDriveMin = Number(v) || 0],
   ["setArrMargin", () => settings.flight.arrMarginMin, v => settings.flight.arrMarginMin = Number(v) || 0],
   ["setArrSettle", () => settings.flight.arrSettleMin, v => settings.flight.arrSettleMin = Number(v) || 0],
+  ["setArrCheckin", () => settings.flight.arrCheckin, v => settings.flight.arrCheckin = v],
   ["setArrEnd", () => settings.flight.arrEnd, v => settings.flight.arrEnd = v],
   ["setBookedPickup", () => settings.flight.bookedPickup, v => settings.flight.bookedPickup = v],
   ["setDepFlight", () => settings.flight.depFlight, v => settings.flight.depFlight = v],
