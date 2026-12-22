@@ -289,10 +289,12 @@
         (כ־860 ק"מ, כ־10 ליטר ל־100 ק"מ, דיזל 10.17 ליי לליטר בדצמבר 2026)</li>
       <li><b>אוכל (אומדן, להחלטה)</b> — 4,200 ליי · ₪2,796 · $839
         (600 ליי לאח לכל הטיול, בישול עצמי כשר בווילה)</li>
-      <li><b>סה"כ טיוטה בלי טיסות</b> — כ־27,446 ליי · ₪18,273 · $5,486 לקבוצה;
-        <b>לכל אח כ־3,921 ליי · ₪2,610 · $784</b></li>
+      <li><b>טיסות (אומדן)</b> — כ־14,720 ליי · ₪9,800 · $2,942
+        (כ־₪1,400 לאדם)</li>
+      <li><b>סה"כ טיוטה</b> — כ־42,166 ליי · ₪28,073 · $8,428 לקבוצה;
+        <b>לכל אח כ־6,024 ליי · ₪4,010 · $1,204</b></li>
     </ul>
-    <p class="warn">⚠ לא כלול: טיסות (המחיר חסר), רכבל בלאה אופציונלי
+    <p class="warn">⚠ לא כלול: רכבל בלאה אופציונלי
       (160 ליי הלוך־חזור לאדם · ₪107 · $32, מחיר דצמבר 2026), וביטוחים.
       מחירי האטרקציות לא אומתו ליולי 2027.</p>
   </section>
@@ -371,7 +373,7 @@
         <a href="https://www.budget.com/en/locations/ro/otopeni/buh" target="_blank" rel="noopener">לסניף Budget ב־OTP ↗</a></p>
       <p>עוד לאישור מול Budget: החזרה מוקדמת סביב 18:00, נקודת ההחזרה המדויקת,
         ושטיסת LY573 רשומה בהזמנה.</p>
-      <p class="hint">התקציב לא כולל טיסות, דלק וכבישים, אוכל ורכבל בלאה — העלויות האלה חסרות.</p>
+      <p class="hint">התקציב הראשי לא כולל דלק וכבישים, אוכל ורכבל בלאה — בטיוטת המסלול הם מוערכים.</p>
     </div>
 
     <div class="budget-line">
@@ -421,6 +423,14 @@
           <option value="RON">ליי (RON)</option><option value="ILS">שקל (₪)</option><option value="USD">דולר ($)</option></select></div>
         <div><label for="setCarVehicles">מספר רכבים</label><input id="setCarVehicles" type="number" min="1" inputmode="numeric"></div>
         <div><label for="setCarStatus">מצב הסכום</label><select id="setCarStatus">
+          <option value="estimate">אומדן</option><option value="confirmed">סגור / מאומת</option></select></div>
+      </div>
+      <h3 style="margin-top:20px">טיסות — סכום לאדם</h3>
+      <div class="settings-grid">
+        <div><label for="setFlightsAmount">סכום לאדם</label><input id="setFlightsAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="חסר"></div>
+        <div><label for="setFlightsCurrency">מטבע</label><select id="setFlightsCurrency">
+          <option value="RON">ליי (RON)</option><option value="ILS">שקל (₪)</option><option value="USD">דולר ($)</option></select></div>
+        <div><label for="setFlightsStatus">מצב הסכום</label><select id="setFlightsStatus">
           <option value="estimate">אומדן</option><option value="confirmed">סגור / מאומת</option></select></div>
       </div>
       <p class="hint">סכום ריק = עלות חסרה. הוא לא ייכנס לסכומים ולא יוצג כאפס.</p>
@@ -616,6 +626,7 @@ const DEFAULT_SETTINGS = {
   rates: {date:"2026-12-22", ilsPerRon:0.665767, usdPerRon:0.199876},
   villa: {amount:14232, currency:"RON", status:"confirmed"},
   car:   {amount:2732, currency:"ILS", status:"confirmed", vehicles:1},
+  flights:{amount:1400, currency:"ILS", status:"estimate"},
   quantities: {"atv-bran":4}, /* שניים על כל טרקטורון, לפי המדריך; עריך */
   flight: {
     arrFlight:"09:00", arrExitMin:30, arrPickupMin:30, arrDriveMin:150,
@@ -1112,6 +1123,7 @@ function budgetLines(){
   fixed("villa", "וילה", settings.villa, "group", 1, "");
   fixed("car", "רכב שכור", settings.car, "vehicle",
         Math.max(1, Number(settings.car.vehicles) || 1), "רכבים");
+  fixed("flights", "טיסות", settings.flights || {}, "person", group, "אחים");
 
   const counts = {};
   plan.forEach(x => { counts[x.attraction_id] = (counts[x.attraction_id] || 0) + 1; });
@@ -1212,6 +1224,9 @@ const SETTING_FIELDS = [
   ["setCarCurrency", () => settings.car.currency, v => settings.car.currency = v],
   ["setCarVehicles", () => settings.car.vehicles, v => settings.car.vehicles = Number(v) || 1],
   ["setCarStatus", () => settings.car.status, v => settings.car.status = v],
+  ["setFlightsAmount", () => settings.flights.amount, v => settings.flights.amount = v],
+  ["setFlightsCurrency", () => settings.flights.currency, v => settings.flights.currency = v],
+  ["setFlightsStatus", () => settings.flights.status, v => settings.flights.status = v],
   ["setArrFlight", () => settings.flight.arrFlight, v => settings.flight.arrFlight = v],
   ["setArrExit", () => settings.flight.arrExitMin, v => settings.flight.arrExitMin = Number(v) || 0],
   ["setArrPickup", () => settings.flight.arrPickupMin, v => settings.flight.arrPickupMin = Number(v) || 0],
