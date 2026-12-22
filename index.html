@@ -318,6 +318,46 @@
     <div id="budgetSummary"></div>
     <div id="budgetLines"></div>
 
+    <div class="budget-line">
+      <h3>הווילה והרכב — מה שסגור</h3>
+      <p>וילה <span class="ltr">Vila Emirage, Strada Iancu Gonțea 140A, Bran</span>:
+        6 חדרים, 12 מיטות, בריכה פנימית מחוממת ושתי סאונות.
+        תשלום מתוכנן 27.5.2027, ביטול חינם עד 4.6.2027.
+        <a href="https://www.airbnb.com/rooms/1610067970033934487" target="_blank" rel="noopener">לדף הווילה ב־Airbnb ↗</a></p>
+      <p>חלוקת החדרים עוד פתוחה: 6 חדרים ל־7 אחים, חדר אחד משותף.</p>
+      <p>רכב: <span class="ltr">Budget · VW Caravelle</span> או דומה, איסוף ב־OTP ב־09:30.
+        לפי השובר עוקבים אחרי שלטי Rent A Car לדלפק בקומת הקרקע,
+        <span class="ltr">224E Calea Bucureștilor, Otopeni</span>.
+        <a href="https://www.budget.com/en/locations/ro/otopeni/buh" target="_blank" rel="noopener">לסניף Budget ב־OTP ↗</a></p>
+      <p>עוד לאישור מול Budget: החזרה מוקדמת סביב 18:00, נקודת ההחזרה המדויקת,
+        ושטיסת LY573 רשומה בהזמנה.</p>
+      <p class="hint">התקציב לא כולל טיסות, דלק וכבישים, אוכל ורכבל בלאה — העלויות האלה חסרות.</p>
+    </div>
+
+    <div class="budget-line">
+      <h3>עצירה ביום חמישי בדרך לשדה — טרם הוחלט</h3>
+      <p>אפשרויות מהמדריך (אומדנים מדצמבר 2026, לאימות לקיץ 2027; לא נספרות בתקציב עד שייבחרו):</p>
+      <p>1. <b>ישר לשדה</b> — בלי עצירה.</p>
+      <p>2. <b>טירת פלש, סינאיה</b> — סיור מודרך באנגלית של 45 דקות, כרטיס מבוגר
+        <span class="money" data-money-ron="100"></span> לאדם, מוזמן מראש לשעה קבועה
+        ואינו ניתן לשינוי או החזר. סגור בימי שני ושלישי, פתוח בחמישי.
+        <a href="https://bilete.peles.ro/en/" target="_blank" rel="noopener">לכרטיסי פלש ↗</a></p>
+      <p>3. <b>Therme ליד השדה</b> — כ־2 שעות בריכות וספא, כרטיס ל־3 שעות
+        <span class="money" data-money-ron="147"></span> לאדם, צריך מגבת וחלוק.
+        <a href="https://www.therme.ro/" target="_blank" rel="noopener">לאתר Therme ↗</a></p>
+    </div>
+
+    <div class="budget-line">
+      <h3>החלטות פתוחות</h3>
+      <p>1. אילו אטרקציות ואיך מחלקים לימים — הצבעה אחרי 31.1.2027.</p>
+      <p>2. עצירת יום חמישי: פלש, Therme או ישר לשדה.</p>
+      <p>3. אישור מול Budget: החזרה מוקדמת, נקודת החזרה, ורישום הטיסה בהזמנה.</p>
+      <p>4. חלוקת חדרים בווילה.</p>
+      <p>5. מחירי וזמינות אטרקציות ליולי 2027.</p>
+      <p>6. דלק וכבישים בתקציב.</p>
+      <p>7. אוכל כשר: מה מביאים מהארץ, מה קונים שם ומה מבשלים בווילה.</p>
+    </div>
+
     <details class="settings" id="budgetSettings">
       <summary>עריכת תקציב ושערי מטבע</summary>
       <div class="settings-grid">
@@ -427,11 +467,30 @@ const SEED_LIKES = [
   {attraction_id:"atv-bran", name:"שעיה"},
   {attraction_id:"rafting-buzau", name:"שעיה"}
 ];
-/* תמונות מורשות של האטרקציה בפועל בלבד, עם קרדיט ומקור (Wikimedia Commons).
-   לטרקטורונים, לרפטינג ולפארק החבלים לא נמצאה תמונה חופשית של המקום עצמו,
-   ולכן מוצג מקום שמור ניטרלי במקום תמונה של מקום אחר. */
+/* תמונות של האטרקציה בפועל בלבד, עם קרדיט וקישור למקור:
+   מהאתר הרשמי של המפעיל, או מורשות מ-Wikimedia Commons. */
 const PHOTOS = {
- "atv-bran":[], "rafting-buzau":[], "parc-aventura":[],
+ "atv-bran":[
+  {src:"https://www.atv-bran-moieciu.ro/wp-content/themes/atom/assets/img/gallery/1.jpg",
+   credit:"ATV Nik", license:"האתר הרשמי", source:"https://www.atv-bran-moieciu.ro/", sourceLabel:"האתר הרשמי"},
+  {src:"https://www.atv-bran-moieciu.ro/wp-content/themes/atom/assets/img/gallery/10.jpg",
+   credit:"ATV Nik", license:"האתר הרשמי", source:"https://www.atv-bran-moieciu.ro/", sourceLabel:"האתר הרשמי"},
+  {src:"https://www.atv-bran-moieciu.ro/wp-content/themes/atom/assets/img/gallery/12.jpg",
+   credit:"ATV Nik", license:"האתר הרשמי", source:"https://www.atv-bran-moieciu.ro/", sourceLabel:"האתר הרשמי"}],
+ "rafting-buzau":[
+  {src:"https://www.greenadventure.ro/wp-content/uploads/2023/07/rafting-buzau-hero.jpg",
+   credit:"Green Adventure", license:"האתר הרשמי", source:"https://www.greenadventure.ro/aventuri/super-rafting-pe-raul-buzau/", sourceLabel:"האתר הרשמי"},
+  {src:"https://www.greenadventure.ro/wp-content/uploads/2023/07/rafting_buzau_green_adventure-19-1024x683.jpg",
+   credit:"Green Adventure", license:"האתר הרשמי", source:"https://www.greenadventure.ro/aventuri/super-rafting-pe-raul-buzau/", sourceLabel:"האתר הרשמי"},
+  {src:"https://www.greenadventure.ro/wp-content/uploads/2023/07/rafting-buzau-1024x576.jpg",
+   credit:"Green Adventure", license:"האתר הרשמי", source:"https://www.greenadventure.ro/aventuri/super-rafting-pe-raul-buzau/", sourceLabel:"האתר הרשמי"}],
+ "parc-aventura":[
+  {src:"https://www.parc-aventura.ro/images/2019/04/30/parc-aventura-brasov-2.jpg",
+   credit:"Parc Aventura Brașov", license:"האתר הרשמי", source:"https://www.parc-aventura.ro/ro/galerie/foto", sourceLabel:"האתר הרשמי"},
+  {src:"https://www.parc-aventura.ro/images/2019/04/30/parc-aventura-brasov-7.jpg",
+   credit:"Parc Aventura Brașov", license:"האתר הרשמי", source:"https://www.parc-aventura.ro/ro/galerie/foto", sourceLabel:"האתר הרשמי"},
+  {src:"https://www.parc-aventura.ro/images/2019/04/30/parc-aventura-brasov-20.jpg",
+   credit:"Parc Aventura Brașov", license:"האתר הרשמי", source:"https://www.parc-aventura.ro/ro/galerie/foto", sourceLabel:"האתר הרשמי"}],
  "zarnesti-gorge":[
   {src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Prapastiile_Zarnestilor.jpg/1280px-Prapastiile_Zarnestilor.jpg",
    credit:"Petr Vodička", license:"CC BY-SA 4.0", source:"https://commons.wikimedia.org/wiki/File:Prapastiile_Zarnestilor.jpg"},
@@ -487,21 +546,43 @@ const PRICE_META = {
   "parc-aventura": {amount:125, currency:"RON", basis:"person",  from:false, status:"estimate"},
   "seven-ladders": {amount:25,  currency:"RON", basis:"person",  from:false, status:"estimate"}
 };
+const OFFICIAL_OVERRIDE = {
+  "atv-bran":"https://www.atv-moieciu.ro/",
+  "rafting-buzau":"https://www.greenadventure.ro/aventuri/super-rafting-pe-raul-buzau/",
+  "zarnesti-gorge":"https://www.primaria-zarnesti.ro/index.php/turism",
+  "transfagarasan":"https://transfagarasan.travel/en/",
+  "bran-castle":"https://www.bran-castle.com/",
+  "libearty":"https://millionsoffriends.org/en/amp-libearty/visit-the-sanctuary/",
+  "parc-aventura":"https://www.parc-aventura.ro/en/",
+  "seven-ladders":"https://www.canionul7scari.ro/?lang=en"
+};
+const DURATION_OVERRIDE = {"bran-castle":2};
+const NOTE_OVERRIDE = {
+  "atv-bran":"מסלולי טרקטורונים/ריינג'רים בבראן–מויאצ'ו עם מדריכים, כמעט מהווילה. המחיר לפי משך וסוג רכב וניתן בהצעת מחיר — הסכום כאן אומדן לא מאומת. בתקציב הונחו שניים על כל רכב (4 רכבים), וזה עריך.",
+  "rafting-buzau":"מסלול של 14 ק\"מ, כ־5 שעות בסך הכול וכ־3 שעות על המים, עם נסיעה ארוכה לכל כיוון — יום מלא. שעת ההתחלה מאושרת ערב קודם סביב 20:00 ותלויה בשחרור המים מסכר Siriu, ויכולה להיות מוקדמת מאוד. באתר הרשמי: 5% הנחת קבוצה מ־4 משלמים (לא חושבה בתקציב) ומקדמה של 100 ליי לאדם.",
+  "zarnesti-gorge":"הליכה קלה–בינונית בקניון. המחיר הוא כרטיס לפארק הלאומי פיאטרה קראיולוי, תקף 7 ימים. משתלב טוב עם שמורת הדובים באותו יום.",
+  "transfagarasan":"יום שלם של נסיעות ונופים, קשה לשלב עם משהו נוסף. הכביש עצמו חינם, בלי אגרה; הרכבל לבלאה בתשלום נפרד (מחיר חסר). החלק הגבוה רק אם הכביש פתוח.",
+  "bran-castle":"משך משוער כ־2 שעות. המחיר מנובמבר–דצמבר 2026 ועלול להשתנות ליולי. עמוס בצהריים; מנהרת הזמן וחדרי העינויים לא בכל כרטיס.",
+  "libearty":"סיור מודרך, סגור בימי שני. משך הביקור טרם נרשם. משתלב עם ערוץ זרנשטי באותו יום.",
+  "parc-aventura":"16 מסלולי חבלים ואומגה מעל האגם, בכתובת Strada Paltinului 16 bis, Brașov. שעות הפתיחה ליולי 2027 טרם אומתו.",
+  "seven-ladders":"סולמות וגשרים בקניון, עונתי — אביב עד סתיו."
+};
 const BASIS_LABEL = {person:"לאדם", group:"לקבוצה כולה", vehicle:"לרכב", unknown:"בסיס לא ידוע"};
 const STATUS_LABEL = {confirmed:"סגור / מאומת", estimate:"אומדן", missing:"חסר"};
 
 const DEFAULT_SETTINGS = {
+  version: 2,
   groupSize: 7,
   rates: {date:"2026-12-22", ilsPerRon:0.665767, usdPerRon:0.199876},
-  villa: {amount:"", currency:"RON", status:"estimate"},
-  car:   {amount:"", currency:"RON", status:"estimate", vehicles:1},
-  quantities: {}, /* attraction_id -> מספר רכבים, למחיר לרכב */
+  villa: {amount:14232, currency:"RON", status:"confirmed"},
+  car:   {amount:2732, currency:"ILS", status:"confirmed", vehicles:1},
+  quantities: {"atv-bran":4}, /* שניים על כל טרקטורון, לפי המדריך; עריך */
   flight: {
     arrFlight:"09:00", arrExitMin:30, arrPickupMin:30, arrDriveMin:150,
     arrMarginMin:30, arrSettleMin:30, arrEnd:"20:00", bookedPickup:"09:30",
-    depFlight:"22:20", depTerminalMin:180, depReturnMin:30, depDriveMin:150,
+    depFlight:"22:20", depTerminalMin:200, depReturnMin:30, depDriveMin:150,
     depMarginMin:30, depPrepMin:30, depStart:"09:00", bookedReturn:"19:30",
-    branch:"", rentalNote:"", bookingVerified:"no"
+    branch:"224E Calea Bucureștilor, Otopeni (OTP)", rentalNote:"Budget · VW Caravelle או דומה", bookingVerified:"yes"
   }
 };
 let settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
@@ -516,11 +597,27 @@ function mergeSettings(base, extra){
   }
   return base;
 }
+let settingsMigrated = false;
+function migrateSettings(){
+  if (Number(settings.version) >= 2) return;
+  const d = DEFAULT_SETTINGS;
+  settings.villa = JSON.parse(JSON.stringify(d.villa));
+  settings.car = JSON.parse(JSON.stringify(d.car));
+  settings.quantities = Object.assign({}, d.quantities, settings.quantities);
+  if (settings.quantities["atv-bran"] == null) settings.quantities["atv-bran"] = 4;
+  Object.assign(settings.flight, {
+    depTerminalMin:d.flight.depTerminalMin, branch:d.flight.branch,
+    rentalNote:d.flight.rentalNote, bookingVerified:d.flight.bookingVerified,
+    bookedPickup:d.flight.bookedPickup, bookedReturn:d.flight.bookedReturn});
+  settings.version = 2;
+  settingsMigrated = true;
+}
 function loadSettingsLocal(){
   try {
     const raw = localStorage.getItem("romania_settings_v2");
     if (raw) settings = mergeSettings(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), JSON.parse(raw));
   } catch(e){}
+  migrateSettings();
 }
 async function saveSettings(){
   try { localStorage.setItem("romania_settings_v2", JSON.stringify(settings)); } catch(e){}
@@ -617,7 +714,7 @@ function departureCalc(){
 }
 function bookingNote(){
   return settings.flight.bookingVerified === "yes"
-    ? "פרטי הרכב אומתו מול ההזמנה."
+    ? "פרטי הרכב מהשובר; החזרה מוקדמת ונקודת ההחזרה המדויקת עוד לאישור מול Budget."
     : "פרטי הרכב והשעות לא אומתו מול ההזמנה — אלה הנחות תכנון עריכות.";
 }
 function branchText(){
@@ -702,8 +799,10 @@ async function init(){
       const {data, error} = await sb.from("trip_settings").select("*").eq("key","main").maybeSingle();
       if (!error){
         settingsShared = true;
-        if (data && data.value)
+        if (data && data.value){
           settings = mergeSettings(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), data.value);
+          migrateSettings();
+        }
       }
     } catch(e){}
   }
@@ -714,6 +813,7 @@ async function init(){
     $("#demoNotice").classList.add("show");
   }
   bindSettings();
+  if (settingsMigrated) saveSettings();
   renderAll();
 }
 
@@ -742,7 +842,8 @@ function renderCards(){
     const pr = priceOf(a);
     const facts = [fmtDrive(a.drive_min),
                    isFullDay(a) ? "משך: יום שלם של נסיעות (כולל הנסיעות)"
-                     : a.duration_hours != null ? "משך: כ־" + fmtHours(a.duration_hours)
+                     : (DURATION_OVERRIDE[a.id] ?? a.duration_hours) != null
+                       ? "משך: כ־" + fmtHours(DURATION_OVERRIDE[a.id] ?? a.duration_hours)
                      : "משך: יושלם על ידי המארגן"].filter(Boolean);
     const priceBox = pr
       ? `<p class="price-box"><span class="money">מחיר ${esc(BASIS_LABEL[pr.basis])}: <b>${esc(fmtMoneyRon(toRon(pr.amount, pr.currency), pr.from))}</b></span>
@@ -760,7 +861,7 @@ function renderCards(){
       </div>
       <p class="photo-credit">צילום של האטרקציה בפועל: <span class="ltr">${esc(photos[gi].credit)}</span>,
         <span class="ltr">${esc(photos[gi].license)}</span> ·
-        <a href="${esc(photos[gi].source)}" target="_blank" rel="noopener">מקור: Wikimedia Commons</a></p>
+        <a href="${esc(photos[gi].source)}" target="_blank" rel="noopener">מקור: ${esc(photos[gi].sourceLabel || "Wikimedia Commons")}</a></p>
       ${photos.length > 1 ? `<div class="thumbs">${photos.map((ph,i) =>
         `<button type="button" data-thumb="${esc(a.id)}" data-idx="${i}" aria-current="${i===gi}" aria-label="תמונה ${i+1}">
            <img loading="lazy" src="${esc(ph.src)}" alt=""></button>`).join("")}</div>` : ""}`
@@ -777,9 +878,9 @@ function renderCards(){
         <ul class="facts">${facts.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
         ${priceBox}
         <p class="dest">יעד במפה: <bdi class="ltr" dir="ltr">${esc(a.maps_query || a.name)}</bdi></p>
-        ${a.note ? `<p class="note">${esc(a.note)}</p>` : ""}
+        ${(NOTE_OVERRIDE[a.id] || a.note) ? `<p class="note">${esc(NOTE_OVERRIDE[a.id] || a.note)}</p>` : ""}
         <div class="links">
-          ${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">לאתר האטרקציה ↗</a>` : ""}
+          ${(OFFICIAL_OVERRIDE[a.id] || a.url) ? `<a href="${esc(OFFICIAL_OVERRIDE[a.id] || a.url)}" target="_blank" rel="noopener">לאתר האטרקציה ↗</a>` : ""}
           <a href="${esc(mapsUrl(a))}" target="_blank" rel="noopener">מסלול מהווילה במפות ↗</a>
         </div>
         <div class="card-actions">
@@ -879,9 +980,9 @@ function renderDays(){
         (הטרנספגרשאן כולל את הנסיעות — לא מוסיפים עליו זמן נסיעה נוסף).</p>`;
     } else if (sel.length){
       const farthest = Math.max(0, ...sel.map(a => Number(a.drive_min) || 0));
-      const known = sel.filter(a => a.duration_hours != null);
+      const known = sel.filter(a => (DURATION_OVERRIDE[a.id] ?? a.duration_hours) != null);
       const unknown = sel.length - known.length;
-      const totalMin = farthest * 2 + known.reduce((s,a) => s + Number(a.duration_hours) * 60, 0);
+      const totalMin = farthest * 2 + known.reduce((s,a) => s + Number(DURATION_OVERRIDE[a.id] ?? a.duration_hours) * 60, 0);
       const h = Math.floor(totalMin/60), m = Math.round(totalMin%60);
       est = `<p class="estimate">הערכה גסה ליום: <b>כ־${h}${m ? ":" + String(m).padStart(2,"0") : ""} שעות</b>
         (נסיעה הלוך־חזור לרחוקה ביותר: ${fmtDrive(farthest)?.replace(" מהווילה","") || "—"} לכל כיוון
@@ -892,8 +993,8 @@ function renderDays(){
     const warnings = [];
     if (sel.length){
       const farthest = Math.max(0, ...sel.map(a => Number(a.drive_min) || 0));
-      const knownH = sel.filter(a => a.duration_hours != null)
-        .reduce((sum,a) => sum + Number(a.duration_hours), 0);
+      const knownH = sel.filter(a => (DURATION_OVERRIDE[a.id] ?? a.duration_hours) != null)
+        .reduce((sum,a) => sum + Number(DURATION_OVERRIDE[a.id] ?? a.duration_hours), 0);
       const estH = farthest * 2 / 60 + knownH;
       if (sel.some(isFullDay) && sel.length > 1)
         warnings.push("הטרנספגרשאן הוא יום שלם של נסיעות — לא הגיוני לשלב איתו אטרקציה נוספת באותו יום.");
@@ -936,6 +1037,9 @@ function renderAll(){
   renderNames(); renderCards(); renderDays(); renderBudget();
   const rl = $("#rateLine"); if (rl) rl.textContent = rateText();
   const fr = $("#footerRate"); if (fr) fr.textContent = rateText();
+  document.querySelectorAll("[data-money-ron]").forEach(el => {
+    el.textContent = fmtMoneyRon(Number(el.dataset.moneyRon));
+  });
 }
 
 
