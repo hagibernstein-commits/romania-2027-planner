@@ -291,6 +291,7 @@
         <div><label for="setDepMargin">מרווח נסיעה נוסף (דקות)</label><input id="setDepMargin" type="number" min="0" inputmode="numeric"></div>
         <div><label for="setDepPrep">הכנה לפני יציאה מהווילה (דקות)</label><input id="setDepPrep" type="number" min="0" inputmode="numeric"></div>
         <div><label for="setDepStart">תחילת חלון הפעילות</label><input id="setDepStart" type="time"></div>
+        <div><label for="setDepLatestLeave">יציאה מהווילה לא יאוחר מ־</label><input id="setDepLatestLeave" type="time"></div>
         <div><label for="setBookedReturn">שעת החזרה בהזמנה (אם ידועה)</label><input id="setBookedReturn" type="time"></div>
       </div>
       <div class="settings-grid">
@@ -581,7 +582,7 @@ const DEFAULT_SETTINGS = {
     arrFlight:"09:00", arrExitMin:30, arrPickupMin:30, arrDriveMin:150,
     arrMarginMin:30, arrSettleMin:30, arrEnd:"20:00", bookedPickup:"09:30",
     depFlight:"22:20", depTerminalMin:200, depReturnMin:30, depDriveMin:150,
-    depMarginMin:30, depPrepMin:30, depStart:"09:00", bookedReturn:"19:30",
+    depMarginMin:30, depPrepMin:30, depStart:"09:00", depLatestLeave:"11:00", bookedReturn:"19:30",
     branch:"224E Calea Bucureștilor, Otopeni (OTP)", rentalNote:"Budget · VW Caravelle או דומה", bookingVerified:"yes"
   }
 };
@@ -711,10 +712,14 @@ function departureCalc(){
   const flight = timeToMin(f.depFlight);
   const terminalBy = flight - Number(f.depTerminalMin || 0);
   const branchBy = terminalBy - Number(f.depReturnMin || 0);
-  const leaveVilla = branchBy - Number(f.depDriveMin || 0) - Number(f.depMarginMin || 0);
+  const latestByFlight = branchBy - Number(f.depDriveMin || 0) - Number(f.depMarginMin || 0);
+  const latestLeave = timeToMin(f.depLatestLeave);
+  const leaveVilla = latestLeave != null ? Math.min(latestByFlight, latestLeave) : latestByFlight;
   const activityEnd = leaveVilla - Number(f.depPrepMin || 0);
   const activityStart = timeToMin(f.depStart);
-  return {flight, terminalBy, branchBy, leaveVilla, activityStart, activityEnd,
+  const slackMin = Math.max(0, latestByFlight - leaveVilla);
+  return {flight, terminalBy, branchBy, leaveVilla, latestByFlight, latestLeave, slackMin,
+          activityStart, activityEnd,
           windowHours: Math.max(0, (activityEnd - activityStart) / 60)};
 }
 function bookingNote(){
@@ -961,10 +966,11 @@ function flightDayInfo(d){
   if (d.flight === "departure"){
     const c = departureCalc();
     return {windowHours:c.windowHours,
-      context:`חלון פעילות ${minToTime(c.activityStart)}–${minToTime(c.activityEnd)} · יציאה מהווילה ${minToTime(c.leaveVilla)} · בטרמינל עד ${minToTime(c.terminalBy)} · טיסה ${minToTime(c.flight)}. ${bookingNote()}`,
+      context:`חלון פעילות ${minToTime(c.activityStart)}–${minToTime(c.activityEnd)} · יציאה מהווילה לא יאוחר מ־${minToTime(c.leaveVilla)} · בטרמינל עד ${minToTime(c.terminalBy)} · טיסה ${minToTime(c.flight)}. ${bookingNote()}`,
       timeline:[
         [`${minToTime(c.activityStart)}–${minToTime(c.activityEnd)}`, "חלון לאטרקציות, עדיף קרובות לווילה"],
-        [minToTime(c.leaveVilla), `יציאה מהווילה (אחרי ${f.depPrepMin} דקות הכנה)`],
+        [minToTime(c.leaveVilla), `יציאה מהווילה — לא יאוחר מהשעה הזו (אחרי ${f.depPrepMin} דקות הכנה)`],
+        ...(c.slackMin > 0 ? [["בדרך", `יש כ־${(c.slackMin/60).toFixed(1)} שעות מרווח לעצירה בדרך או לנסיעה רגועה, לפני ההגעה לסניף`]] : []),
         [minToTime(c.branchBy), `הגעה לסניף ההחזרה (נסיעה ${f.depDriveMin} דקות + מרווח ${f.depMarginMin} דקות) · ${branchText()}`],
         [minToTime(c.terminalBy), `סיום החזרת רכב ובטרמינל (+${f.depReturnMin} דקות, ${f.depTerminalMin} דקות לפני הטיסה)`],
         [minToTime(c.flight), "טיסה חזרה"],
@@ -1023,6 +1029,8 @@ function renderDays(){
         warnings.push(`שעת ההחזרה בהזמנה (${minToTime(booked)}) מאוחרת מההגעה המחושבת לסניף (${minToTime(c.branchBy)}) — לבדוק הקדמת החזרה מול ההזמנה.`);
       if (c.windowHours <= 0)
         warnings.push("לפי השעות והמרווחים שהוזנו לא נשאר חלון פעילות ביום החזרה.");
+      if (c.latestLeave != null && c.latestByFlight < c.latestLeave)
+        warnings.push(`לפי חישוב הטיסה צריך לצאת מהווילה עד ${minToTime(c.latestByFlight)}, מוקדם מהיעד ${minToTime(c.latestLeave)}.`);
     }
     return `<div class="day"><h3>${esc(d.label)}</h3>
       ${d.context ? `<p class="day-context">${esc(d.context)}</p>` : ""}
@@ -1180,6 +1188,7 @@ const SETTING_FIELDS = [
   ["setDepMargin", () => settings.flight.depMarginMin, v => settings.flight.depMarginMin = Number(v) || 0],
   ["setDepPrep", () => settings.flight.depPrepMin, v => settings.flight.depPrepMin = Number(v) || 0],
   ["setDepStart", () => settings.flight.depStart, v => settings.flight.depStart = v],
+  ["setDepLatestLeave", () => settings.flight.depLatestLeave, v => settings.flight.depLatestLeave = v],
   ["setBookedReturn", () => settings.flight.bookedReturn, v => settings.flight.bookedReturn = v],
   ["setBranch", () => settings.flight.branch, v => settings.flight.branch = v],
   ["setRentalNote", () => settings.flight.rentalNote, v => settings.flight.rentalNote = v],
