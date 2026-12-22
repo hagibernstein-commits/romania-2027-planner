@@ -1013,7 +1013,7 @@ function flightDayInfo(d){
         [minToTime(c.branchBy), `הגעה לסניף ההחזרה (נסיעה ${f.depDriveMin} דקות + מרווח ${f.depMarginMin} דקות) · ${branchText()}`],
         [minToTime(c.terminalBy), `סיום החזרת רכב ובטרמינל (+${f.depReturnMin} דקות, ${f.depTerminalMin} דקות לפני הטיסה)`],
         [minToTime(c.flight), "טיסה חזרה"],
-        ["הערה", "עצירה בדרך (למשל טירת פלש או Therme) רק אם יוצאים מוקדם יותר — היא לא בחישוב"]
+        ["הערה", "המרווח בדרך מאפשר עצירה (למשל טירת פלש או Therme) — היא לא בחישוב התקציב עד שתיבחר"]
       ]};
   }
   return {windowHours:d.windowHours, context:d.context, timeline:d.timeline};
