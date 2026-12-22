@@ -598,8 +598,9 @@ function mergeSettings(base, extra){
   return base;
 }
 let settingsMigrated = false;
+let forceMigrate = false;
 function migrateSettings(){
-  if (Number(settings.version) >= 2) return;
+  if (!forceMigrate && Number(settings.version) >= 2) return;
   const d = DEFAULT_SETTINGS;
   settings.villa = JSON.parse(JSON.stringify(d.villa));
   settings.car = JSON.parse(JSON.stringify(d.car));
@@ -615,7 +616,11 @@ function migrateSettings(){
 function loadSettingsLocal(){
   try {
     const raw = localStorage.getItem("romania_settings_v2");
-    if (raw) settings = mergeSettings(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), JSON.parse(raw));
+    if (raw){
+      const saved = JSON.parse(raw);
+      if (Number(saved.version) < 2) forceMigrate = true;
+      settings = mergeSettings(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), saved);
+    }
   } catch(e){}
   migrateSettings();
 }
@@ -800,6 +805,7 @@ async function init(){
       if (!error){
         settingsShared = true;
         if (data && data.value){
+          forceMigrate = Number(data.value.version) < 2;
           settings = mergeSettings(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), data.value);
           migrateSettings();
         }
