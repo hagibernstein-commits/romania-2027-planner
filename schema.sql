@@ -120,7 +120,7 @@ values
    'https://bran-castle.com/pages/plan-your-visit',
    'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Bran_Castle%2C_Romania_%285681216495%29.jpg/1280px-Bran_Castle%2C_Romania_%285681216495%29.jpg',
    'Bran Castle'),
-  ('libearty', 'שמורת הדובים ליבארטי, זרנשטי', 'טבע', 'קל', 'חגי', 40, null,
+  ('libearty', 'שמורת הדובים ליבארטי, זרנשטי', 'טבע', 'קל', 'חגי', 40, 2.5,
    'מ־95 ליי לאדם', 'סיור מודרך בבוקר בין דובים שניצלו. סגור בימי שני — לא לשבץ ליום שני.',
    'https://www.ampbears.ro/en/bear-sanctuary',
    'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Libearty_Bear_Sanctuary_1230781.jpg/1280px-Libearty_Bear_Sanctuary_1230781.jpg',
@@ -167,3 +167,5 @@ update public.attractions set image_url = null
 update public.attractions
    set note = 'אחד הכבישים היפים בעולם, עד אגם בלאה בגובה 2,034 מ''. זה יום שלם של נסיעות — לא משלבים עם אטרקציה נוספת.'
  where id = 'transfagarasan';
+
+update public.attractions set duration_hours = 2.5 where id = 'libearty';
