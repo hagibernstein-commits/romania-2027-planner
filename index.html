@@ -157,6 +157,13 @@
     .wrap{padding:0 14px 48px} .card-body,.day{padding:16px 14px}
     .btn,.like-btn,.chip,.name-btn{min-height:50px} .comment-form{flex-wrap:wrap}
     .comment-form .btn{flex:1} }
+
+  .floatnav{position:fixed;bottom:12px;inset-inline:12px;z-index:50;display:flex;gap:6px;justify-content:center;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border:1px solid #ddd;border-radius:999px;padding:6px;box-shadow:0 4px 18px rgba(0,0,0,.15)}
+  .floatnav a{flex:1;text-align:center;padding:8px 4px;border-radius:999px;text-decoration:none;color:#222;font-weight:600;font-size:14px}
+  .floatnav a:active{background:#eee}
+  #toTop{position:fixed;bottom:72px;inset-inline-end:16px;z-index:50;width:44px;height:44px;border-radius:50%;border:1px solid #ddd;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:20px;cursor:pointer;display:none}
+  body{padding-bottom:84px}
+  html{scroll-behavior:smooth}
 </style>
 </head>
 <body>
@@ -1384,6 +1391,19 @@ document.addEventListener("keydown", ev => {
 });
 
 init();
+</script>
+
+<nav class="floatnav" aria-label="ניווט">
+  <a href="#listTitle">אטרקציות</a>
+  <a href="#draftTitle">טיוטה</a>
+  <a href="#planTitle">ימים</a>
+  <a href="#budgetTitle">תקציב</a>
+</nav>
+<button id="toTop" type="button" aria-label="חזרה לראש הדף">↑</button>
+<script>
+(function(){var b=document.getElementById('toTop');
+addEventListener('scroll',function(){b.style.display=scrollY>600?'block':'none'},{passive:true});
+b.onclick=function(){scrollTo({top:0,behavior:'smooth'})};})();
 </script>
 </body>
 </html>
