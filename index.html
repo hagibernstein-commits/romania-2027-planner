@@ -309,8 +309,8 @@
 
   <section aria-labelledby="voteTitle">
     <p class="eyebrow">הצבעה מדורגת</p>
-    <h2 id="voteTitle">ההצבעה: 3-2-1</h2>
-    <p class="hint">כל אח בוחר שלוש אטרקציות: מקום ראשון 3 נקודות, שני 2, שלישי 1.
+    <h2 id="voteTitle">ההצבעה: 3-2-1-1-1</h2>
+    <p class="hint">כל אח בוחר חמש אטרקציות: מקום ראשון 3 נקודות, שני 2, ושלוש בחירות נוספות בנקודה אחת כל אחת.
       אפשר לשנות בכל רגע — נשמרת רק ההצבעה האחרונה. ההצבעה נסגרת עם סגירת ההצעות ב־31.1.2027,
       ועד אז אפשר להתנסות ולשנות.</p>
     <div class="vote-grid" id="voteForm"></div>
@@ -936,7 +936,7 @@ const REVIEWS = {
  "therme-bucuresti":"https://www.tripadvisor.co.uk/Attraction_Review-g4324155-d9594371-Reviews-or20-Therme_Bucuresti-Balotesti_Ilfov_County_Southern_Romania.html",
  "baneasa-mall":"https://www.tripadvisor.ca/Attraction_Review-g294458-d6892590-Reviews-or10-Baneasa_Shopping_City-Bucharest.html"
 };
-const isVote = c => /^\[VOTE:[123]\]/.test(String(c.body||""));
+const isVote = c => /^\[VOTE:\d+:[123]\]/.test(String(c.body||""));
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
@@ -1318,19 +1318,19 @@ function renderWho(){
      <p>⏳ עוד לא נכנסו: <b>${esc(notYet.join(", ") || "כולם בפנים!")}</b></p>`;
   const wa = $("#waShare");
   if (wa){
-    const text = "האחים ברנשטיין ברומניה 2027 🇷🇴 הציעו אטרקציות, עשו לייק והצביעו 3-2-1 עד 31.1.2027: " +
+    const text = "האחים ברנשטיין ברומניה 2027 🇷🇴 הציעו אטרקציות, עשו לייק והצביעו 3-2-1-1-1 עד 31.1.2027: " +
       "https://hagibernstein-commits.github.io/romania-2027-planner/";
     wa.href = "https://wa.me/?text=" + encodeURIComponent(text);
   }
 }
 
-/* ---------- הצבעה מדורגת 3-2-1 (נשמרת ב-comments עם סימון [VOTE]) ---------- */
+/* ---------- הצבעה מדורגת 3-2-1-1-1 (נשמרת ב-comments עם סימון [VOTE]) ---------- */
 function votesOf(){
   const byName = {};
   comments.filter(isVote).forEach(c => {
-    const pts = Number(c.body.match(/\[VOTE:([123])\]/)[1]);
+    const m = c.body.match(/\[VOTE:(\d+):([123])\]/);
     byName[c.name] = byName[c.name] || {};
-    byName[c.name][pts] = c.attraction_id;
+    byName[c.name][Number(m[1])] = {id:c.attraction_id, pts:Number(m[2])};
   });
   return byName;
 }
@@ -1341,15 +1341,16 @@ function renderVote(){
   const opts = sel => `<option value="">— בחרו —</option>` + attractions.slice()
     .sort((x,y) => String(x.name).localeCompare(String(y.name), "he"))
     .map(a => `<option value="${esc(a.id)}" ${sel === a.id ? "selected" : ""}>${esc(a.name)}</option>`).join("");
-  form.innerHTML = [3,2,1].map(pts => `
-    <div class="vote-row"><label for="vote${pts}">${pts === 3 ? "מקום ראשון · 3 נקודות" : pts === 2 ? "מקום שני · 2 נקודות" : "מקום שלישי · נקודה אחת"}</label>
-    <select id="vote${pts}" data-vote="${pts}" ${me ? "" : "disabled"}>${opts(mine[pts])}</select></div>`).join("")
+  const SLOTS = [[1,3,"מקום ראשון · 3 נקודות"],[2,2,"מקום שני · 2 נקודות"],[3,1,"בחירה נוספת · נקודה אחת"],[4,1,"בחירה נוספת · נקודה אחת"],[5,1,"בחירה נוספת · נקודה אחת"]];
+  form.innerHTML = SLOTS.map(([slot,pts,label]) => `
+    <div class="vote-row"><label for="vote${slot}">${label}</label>
+    <select id="vote${slot}" data-vote="${slot}" data-pts="${pts}" ${me ? "" : "disabled"}>${opts(mine[slot] && mine[slot].id)}</select></div>`).join("")
     + (me ? "" : `<p class="hint">קודם בוחרים שם למעלה כדי להצביע.</p>`);
   form.querySelectorAll("[data-vote]").forEach(sel =>
-    sel.addEventListener("change", () => castVote(Number(sel.dataset.vote), sel.value)));
+    sel.addEventListener("change", () => castVote(Number(sel.dataset.vote), Number(sel.dataset.pts), sel.value)));
   const totals = {};
-  Object.values(votesOf()).forEach(v => Object.entries(v).forEach(([pts,id]) => {
-    totals[id] = (totals[id] || 0) + Number(pts);
+  Object.values(votesOf()).forEach(v => Object.values(v).forEach(({id,pts}) => {
+    totals[id] = (totals[id] || 0) + pts;
   }));
   const rows = Object.entries(totals).sort((a,b) => b[1] - a[1])
     .map(([id,pts]) => {
@@ -1362,14 +1363,14 @@ function renderVote(){
        <p class="hint">הצביעו עד כה: ${esc(voters.join(", "))} (${voters.length} מתוך ${BROTHERS.length})</p>`
     : `<p class="hint">עוד אין הצבעות — תהיו הראשונים.</p>`;
 }
-async function castVote(points, attractionId){
+async function castVote(slot, points, attractionId){
   if (needName()) return;
   const st = $("#voteStatus");
   const old = comments.filter(c => isVote(c) && c.name === me &&
-    Number(c.body.match(/\[VOTE:([123])\]/)[1]) === points);
+    Number(c.body.match(/\[VOTE:(\d+):[123]\]/)[1]) === slot);
   const dup = attractionId && comments.some(c => isVote(c) && c.name === me &&
     c.attraction_id === attractionId &&
-    Number(c.body.match(/\[VOTE:([123])\]/)[1]) !== points);
+    Number(c.body.match(/\[VOTE:(\d+):[123]\]/)[1]) !== slot);
   if (dup){ st.textContent = "אי אפשר לבחור אותה אטרקציה פעמיים."; st.className = "status err"; renderVote(); return; }
   if (shared){
     for (const o of old){
@@ -1378,7 +1379,7 @@ async function castVote(points, attractionId){
     }
     if (attractionId){
       const {data, error} = await sb.from("comments")
-        .insert({attraction_id:attractionId, name:me, body:"[VOTE:" + points + "]"}).select().single();
+        .insert({attraction_id:attractionId, name:me, body:"[VOTE:" + slot + ":" + points + "]"}).select().single();
       if (error){ st.textContent = "לא הצלחנו לשמור את ההצבעה."; st.className = "status err"; return; }
       comments = comments.filter(c => !old.includes(c));
       if (data) comments.push(data);
@@ -1386,7 +1387,7 @@ async function castVote(points, attractionId){
   } else {
     comments = comments.filter(c => !old.includes(c));
     if (attractionId) comments.push({id:Date.now(), attraction_id:attractionId, name:me,
-      body:"[VOTE:" + points + "]", created_at:new Date().toISOString()});
+      body:"[VOTE:" + slot + ":" + points + "]", created_at:new Date().toISOString()});
   }
   st.textContent = "ההצבעה נשמרה ✓"; st.className = "status";
   saveLocal(); renderVote(); renderWho();
