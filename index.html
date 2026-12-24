@@ -164,24 +164,50 @@
   #toTop{position:fixed;bottom:72px;inset-inline-end:16px;z-index:50;width:44px;height:44px;border-radius:50%;border:1px solid #ddd;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:20px;cursor:pointer;display:none}
   body{padding-bottom:84px}
   html{scroll-behavior:smooth}
+
+  .countdown{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0 4px}
+  .cd-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .cd-card b{font-size:22px;display:block}
+  .cd-card span{color:var(--muted);font-size:14px}
+  .greet{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 0;font-size:19px;font-weight:700}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+  .card-summary{display:flex;gap:12px;align-items:center;padding:12px;cursor:pointer;background:none;border:none;width:100%;text-align:right;font-family:inherit;color:inherit}
+  .card-summary img{width:96px;height:64px;object-fit:cover;border-radius:10px;flex:none;background:var(--chip)}
+  .card-summary .cs-main{flex:1;min-width:0}
+  .card-summary h3{font-size:19px;margin:0 0 2px}
+  .card-summary .cs-meta{color:var(--muted);font-size:14px}
+  .card .card-full{display:none}
+  .card.open .card-full{display:block}
+  .card.open .card-summary{display:none}
+  .pending-tag{background:#fbe9e4;color:#7c2d12;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+  .vote-grid{display:grid;gap:12px}
+  .vote-row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .vote-results{width:100%;border-collapse:collapse}
+  .vote-results td,.vote-results th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+  .who-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .who-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .edit-box{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
+  @media (max-width:480px){.who-grid{grid-template-columns:1fr}.card-summary img{width:76px;height:54px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <header class="hero">
-    <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Bran_Castle%2C_Romania_%285681216495%29.jpg/1280px-Bran_Castle%2C_Romania_%285681216495%29.jpg" alt="טירת בראן" fetchpriority="high">
-    <p class="photo-credit">צילום: yeowatzup, <span class="ltr">CC BY 2.0</span> ·
-      <a href="https://commons.wikimedia.org/wiki/File:Bran_Castle,_Romania_(5681216495).jpg" target="_blank" rel="noopener">מקור: Wikimedia Commons</a></p>
+    <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Bran_Castle_%2828535731471%29.jpg/1920px-Bran_Castle_%2828535731471%29.jpg" alt="טירת בראן והקרפטים" fetchpriority="high">
+    <p class="photo-credit">צילום: Gary Todd, <span class="ltr">CC0</span> ·
+      <a href="https://commons.wikimedia.org/wiki/File:Bran_Castle_(28535731471).jpg" target="_blank" rel="noopener">מקור: Wikimedia Commons</a></p>
     <p class="eyebrow" style="margin-top:22px">טיול אחים · 4–8 ביולי 2027</p>
     <h1>האחים ברנשטיין ברומניה</h1>
     <p class="sub">שבעה אחים, הרי הקרפטים, ארבעה ימים של אטרקציות.</p>
     <span class="badge">הצעות עד 31.1.2027</span>
+    <div class="greet" id="greet" hidden><span id="greetText"></span><button type="button" class="btn ghost small" id="switchName">החלף שם</button></div>
     <p class="intro">נוסעים לבראן ב־4–8 ביולי 2027 וישנים ב־<span class="ltr">Vila Emirage,
       Strada Iancu Gonțea 140A, Bran</span> —
       <a href="https://www.airbnb.com/rooms/1610067970033934487" target="_blank" rel="noopener"><b>לדף הווילה ב־Airbnb ↗</b></a>.
       כאן מציעים אטרקציות, עושים לייק, מגיבים ומתכננים את הימים —
       ואחרי סגירת ההצעות תיפתח הצבעה מדורגת.</p>
+    <div class="countdown" id="countdown" aria-label="ספירה לאחור לתאריכי מפתח"></div>
     <div class="notice" id="demoNotice" role="status">
       מצב הדגמה: השמירה המשותפת תופעל אחרי הרצת קובץ ה־SQL ב־Supabase.
       בינתיים הכול עובד ונשמר רק במכשיר הזה.
@@ -193,6 +219,13 @@
     <h2 id="whoTitle">קודם כול — מי אתה?</h2>
     <p class="hint">בוחרים שם כדי להציע, לעשות לייק ולהגיב. בלי סיסמה — סומכים אחד על השני.</p>
     <div class="names" id="names"></div>
+    <div class="who-grid" style="margin-top:18px">
+      <div class="who-card"><h3>מי כבר הגיב</h3><div id="whoReacted"><p class="hint">טוען…</p></div></div>
+      <div class="who-card"><h3>להזיז את האחים</h3>
+        <p class="hint">שולחים את הקישור לקבוצת הוואטסאפ עם הודעה מוכנה.</p>
+        <a class="btn" id="waShare" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">שיתוף בוואטסאפ</a>
+      </div>
+    </div>
   </section>
 
   <section aria-labelledby="addTitle">
@@ -263,8 +296,27 @@
   <section aria-labelledby="listTitle">
     <p class="eyebrow">ההצעות</p>
     <h2 id="listTitle">כל ההצעות</h2>
-    <p class="hint" id="listHint">ממוין לפי מספר הלייקים.</p>
+    <p class="hint" id="listHint">כרטיס מקופל נפתח בלחיצה. ממוין לפי מספר הלייקים.</p>
+    <div class="filters" id="filters" role="group" aria-label="סינון ומיון">
+      <button type="button" class="chip" data-filter="all" aria-pressed="true">הכול</button>
+      <button type="button" class="chip" data-filter="mine" aria-pressed="false">ההצעות שלי</button>
+      <button type="button" class="chip" data-filter="distance" aria-pressed="false">לפי מרחק</button>
+      <button type="button" class="chip" data-filter="price" aria-pressed="false">לפי מחיר</button>
+    </div>
     <div id="cards"><p class="hint">טוען…</p></div>
+  </section>
+
+
+  <section aria-labelledby="voteTitle">
+    <p class="eyebrow">הצבעה מדורגת</p>
+    <h2 id="voteTitle">ההצבעה: 3-2-1</h2>
+    <p class="hint">כל אח בוחר שלוש אטרקציות: מקום ראשון 3 נקודות, שני 2, שלישי 1.
+      אפשר לשנות בכל רגע — נשמרת רק ההצבעה האחרונה. ההצבעה נסגרת עם סגירת ההצעות ב־31.1.2027,
+      ועד אז אפשר להתנסות ולשנות.</p>
+    <div class="vote-grid" id="voteForm"></div>
+    <p class="status" id="voteStatus" role="status"></p>
+    <h3 style="margin-top:20px">תוצאות ביניים</h3>
+    <div id="voteResults"><p class="hint">טוען…</p></div>
   </section>
 
   <section aria-labelledby="draftTitle">
@@ -292,7 +344,7 @@
     <ul class="timeline">
       <li><b>וילה (סגור)</b> — 14,232 ליי · ₪9,475 · $2,845</li>
       <li><b>רכב שכור (סגור)</b> — כ־4,104 ליי · ₪2,732 · $820</li>
-      <li><b>אטרקציות הטיוטה (אומדן)</b> — 4,010 ליי · ₪2,670 · $801
+      <li><b>אטרקציות הטיוטה (אומדן)</b> — 5,010 ליי · ₪3,336 · $1,001
         (טירת בראן, ATV ל־4 כלים, Parc Aventura, ליבארטי, ערוץ זרנשטי, טירת פלש)</li>
       <li><b>דלק וחניה (אומדן)</b> — כ־900 ליי · ₪599 · $180
         (כ־860 ק"מ, כ־10 ליטר ל־100 ק"מ, דיזל 10.17 ליי לליטר בדצמבר 2026)</li>
@@ -300,8 +352,8 @@
         (600 ליי לאח לכל הטיול, בישול עצמי כשר בווילה)</li>
       <li><b>טיסות (אומדן)</b> — כ־14,720 ליי · ₪9,800 · $2,942
         (כ־₪1,400 לאדם)</li>
-      <li><b>סה"כ טיוטה</b> — כ־42,166 ליי · ₪28,073 · $8,428 לקבוצה;
-        <b>לכל אח כ־6,024 ליי · ₪4,010 · $1,204</b></li>
+      <li><b>סה"כ טיוטה</b> — כ־43,166 ליי · ₪28,738 · $8,627 לקבוצה;
+        <b>לכל אח כ־6,167 ליי · ₪4,105 · $1,232</b></li>
     </ul>
     <p class="warn">⚠ לא כלול: רכבל בלאה אופציונלי
       (160 ליי הלוך־חזור לאדם · ₪107 · $32, מחיר דצמבר 2026), וביטוחים.
@@ -380,10 +432,10 @@
       <p>רכב: <span class="ltr">Budget · VW Caravelle</span> או דומה, איסוף ב־OTP ב־09:30.
         לפי השובר עוקבים אחרי שלטי Rent A Car לדלפק בקומת הקרקע,
         <span class="ltr">224E Calea Bucureștilor, Otopeni</span>.
-        <a href="https://www.budget.com/en/locations/ro/otopeni/buh" target="_blank" rel="noopener">לסניף Budget ב־OTP ↗</a></p>
+        <a href="https://www.budget.com/en/locations/ro/bucharest/otp" target="_blank" rel="noopener">לסניף Budget ב־OTP ↗</a></p>
       <p>עוד לאישור מול Budget: החזרה מוקדמת סביב 18:00, נקודת ההחזרה המדויקת,
         ושטיסת LY573 רשומה בהזמנה.</p>
-      <p class="hint">התקציב הראשי לא כולל דלק וכבישים, אוכל ורכבל בלאה — בטיוטת המסלול הם מוערכים.</p>
+      <p class="hint">אוכל ודלק כלולים בתקציב החי כשורות אומדן עריכות, כמו בטיוטה — סכום אחד בכל מקום. רכבל בלאה אופציונלי ולא כלול.</p>
     </div>
 
     <div class="budget-line">
@@ -394,7 +446,7 @@
         ואינו ניתן לשינוי או החזר. סגור בימי שני ושלישי, פתוח בחמישי.
         <a href="https://bilete.peles.ro/en/" target="_blank" rel="noopener">לכרטיסי פלש ↗</a></p>
       <p>2. <b>Therme ליד השדה</b> — כ־2 שעות בריכות וספא, כרטיס ל־3 שעות
-        <span class="money" data-money-ron="147"></span> לאדם, צריך מגבת וחלוק.
+        <span class="money" data-money-ron="102"></span> לאדם ביום חמישי (The Palm; Galaxy מ־71 ליי), צריך מגבת וחלוק.
         <a href="https://www.therme.ro/" target="_blank" rel="noopener">לאתר Therme ↗</a></p>
       <p>3. <b>קניות ב־Băneasa Shopping City</b> — קניון גדול כ־8 ק"מ מהשדה, על הדרך
         הראשית, מעל 250 חנויות, פתוח 10:00–22:00, חניה גדולה. ביגוד ברומניה זול
@@ -446,6 +498,15 @@
         <div><label for="setFlightsStatus">מצב הסכום</label><select id="setFlightsStatus">
           <option value="estimate">אומדן</option><option value="confirmed">סגור / מאומת</option></select></div>
       </div>
+      <h3 style="margin-top:20px">אוכל ודלק — סכום לקבוצה כולה (אומדן)</h3>
+      <div class="settings-grid">
+        <div><label for="setFoodAmount">אוכל לכל הטיול</label><input id="setFoodAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="חסר"></div>
+        <div><label for="setFoodCurrency">מטבע</label><select id="setFoodCurrency">
+          <option value="RON">ליי (RON)</option><option value="ILS">שקל (₪)</option><option value="USD">דולר ($)</option></select></div>
+        <div><label for="setFuelAmount">דלק וחניה לכל הטיול</label><input id="setFuelAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="חסר"></div>
+        <div><label for="setFuelCurrency">מטבע</label><select id="setFuelCurrency">
+          <option value="RON">ליי (RON)</option><option value="ILS">שקל (₪)</option><option value="USD">דולר ($)</option></select></div>
+      </div>
       <p class="hint">סכום ריק = עלות חסרה. הוא לא ייכנס לסכומים ולא יוצג כאפס.</p>
     </details>
   </section>
@@ -454,6 +515,7 @@
     <p>הצעות ועדכונים עד <b>31.1.2027</b>. אחר כך תיפתח הצבעה מדורגת על האטרקציות.</p>
     <p>מחירי האטרקציות לא אומתו ליולי 2027 — כדאי לוודא מול האתר הרשמי לפני הטיול.
       <span id="footerRate"></span></p>
+    <p><button type="button" class="btn ghost small" id="organizerBtn">מצב עריכה למארגן</button></p>
   </footer>
 </div>
 
@@ -524,7 +586,19 @@ const SEED = [
   proposer:"חגי", drive_min:50, duration_hours:2.5, price:"25 ליי",
   note:"מטפסים בסולמות מתכת לצד מפלים בקניון צר ליד בראשוב. להביא מזומן.",
   url:"https://canionul7scari.ro/", maps_query:"Canionul Sapte Scari",
-  image_url:"https://upload.wikimedia.org/wikipedia/commons/6/69/Canionul_Sapte_Scari.jpg"}
+  image_url:"https://upload.wikimedia.org/wikipedia/commons/6/69/Canionul_Sapte_Scari.jpg"},
+ {id:"peles-castle", name:"טירת פלש, סינאיה (עצירת יום חמישי)", category:"תרבות", effort:"קל",
+  proposer:"חגי", drive_min:75, duration_hours:1, price:"100 ליי לאדם",
+  note:"סיור מודרך באנגלית של 45 דקות, כרטיס לשעה קבועה מראש, לא ניתן לשינוי או החזר. סגור שני–שלישי, פתוח בחמישי. עצירה בדרך חזרה לשדה.",
+  url:"https://bilete.peles.ro/en/", maps_query:"Peles Castle Sinaia", image_url:null},
+ {id:"therme-bucuresti", name:"Therme בוקרשט (עצירת יום חמישי)", category:"אחר", effort:"קל",
+  proposer:"חגי", drive_min:170, duration_hours:2, price:"מ־71 ליי לאדם (יום חמישי)",
+  note:"בריכות וספא ליד השדה, כרטיס ל־3 שעות, צריך מגבת וחלוק. עצירה בדרך חזרה, קרוב ל־OTP.",
+  url:"https://www.therme.ro/", maps_query:"Therme Bucuresti", image_url:null},
+ {id:"baneasa-mall", name:"קניות בבניאסה (עצירת יום חמישי)", category:"קניות", effort:"קל",
+  proposer:"חגי", drive_min:175, duration_hours:1.5, price:null,
+  note:"Băneasa Shopping City, כ־8 ק\"מ מהשדה על הדרך הראשית, פתוח 10:00–22:00. ביולי סיילי סוף עונה. תקציב קניות אישי — לא נספר בתקציב המשותף.",
+  url:"https://www.baneasa.ro/", maps_query:"Baneasa Shopping City", image_url:null}
 ];
 const SEED_LIKES = [
   {attraction_id:"atv-bran", name:"שעיה"},
@@ -533,13 +607,6 @@ const SEED_LIKES = [
 /* תמונות של האטרקציה בפועל בלבד, עם קרדיט וקישור למקור:
    מהאתר הרשמי של המפעיל, או מורשות מ-Wikimedia Commons. */
 const PHOTOS = {
- "atv-bran":[
-  {src:"https://www.atv-bran-moieciu.ro/wp-content/themes/atom/assets/img/gallery/1.jpg",
-   credit:"ATV Nik", license:"האתר הרשמי", source:"https://www.atv-bran-moieciu.ro/", sourceLabel:"האתר הרשמי"},
-  {src:"https://www.atv-bran-moieciu.ro/wp-content/themes/atom/assets/img/gallery/10.jpg",
-   credit:"ATV Nik", license:"האתר הרשמי", source:"https://www.atv-bran-moieciu.ro/", sourceLabel:"האתר הרשמי"},
-  {src:"https://www.atv-bran-moieciu.ro/wp-content/themes/atom/assets/img/gallery/12.jpg",
-   credit:"ATV Nik", license:"האתר הרשמי", source:"https://www.atv-bran-moieciu.ro/", sourceLabel:"האתר הרשמי"}],
  "rafting-buzau":[
   {src:"https://www.greenadventure.ro/wp-content/uploads/2023/07/rafting-buzau-hero.jpg",
    credit:"Green Adventure", license:"האתר הרשמי", source:"https://www.greenadventure.ro/aventuri/super-rafting-pe-raul-buzau/", sourceLabel:"האתר הרשמי"},
@@ -586,12 +653,33 @@ const PHOTOS = {
   {src:"https://upload.wikimedia.org/wikipedia/commons/6/69/Canionul_Sapte_Scari.jpg",
    credit:"nicu farcas", license:"CC BY 2.0", source:"https://commons.wikimedia.org/wiki/File:Canionul_Sapte_Scari.jpg"},
   {src:"https://upload.wikimedia.org/wikipedia/commons/e/ea/Canion.jpg",
-   credit:"Nicu Farcas", license:"Public domain", source:"https://commons.wikimedia.org/wiki/File:Canion.jpg"}]
+   credit:"Nicu Farcas", license:"Public domain", source:"https://commons.wikimedia.org/wiki/File:Canion.jpg"}],
+ "karting-prejmer":[
+  {src:"https://prejmer-raceway.com/images/about1.jpg",
+   credit:"Prejmer Raceway", license:"האתר הרשמי", source:"https://prejmer-raceway.com/", sourceLabel:"האתר הרשמי"}],
+ "ebike-bran":[
+  {src:"https://qzdybmpcradmlecewgbw.supabase.co/storage/v1/object/public/gallery/bicyclists-mountains.jpeg",
+   credit:"E-Bike Rent", license:"האתר הרשמי", source:"https://e-bikerent.ro/", sourceLabel:"האתר הרשמי"}],
+ "shooting-brasov":[
+  {src:"https://www.arme-poligon.ro/wp-content/uploads/2021/07/g1.jpg",
+   credit:"Ultra Armory Brașov", license:"האתר הרשמי", source:"https://www.arme-poligon.ro/galerie-foto/", sourceLabel:"האתר הרשמי"}],
+ "salt-mine-slanic":[
+  {src:"https://salrom.ro/uploads/slanic_prahova_018_c89d40e8f6.webp",
+   credit:"SALROM", license:"האתר הרשמי", source:"https://salrom.ro/turism/salina-slanic-prahova/", sourceLabel:"האתר הרשמי"}],
+ "peles-castle":[
+  {src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Pele%C8%99_Castle_10.jpg/1280px-Pele%C8%99_Castle_10.jpg",
+   credit:"Superchilum", license:"CC BY-SA 4.0", source:"https://commons.wikimedia.org/wiki/File:Pele%C8%99_Castle_10.jpg"}],
+ "therme-bucuresti":[
+  {src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/ThermeBucuresti.jpg/1280px-ThermeBucuresti.jpg",
+   credit:"Daniele Napolitano", license:"CC BY-SA 4.0", source:"https://commons.wikimedia.org/wiki/File:ThermeBucuresti.jpg"}],
+ "baneasa-mall":[
+  {src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Baneasa_Shopping_City_%2820160207_130045_1PS_0%29_%2828801719321%29.jpg/1280px-Baneasa_Shopping_City_%2820160207_130045_1PS_0%29_%2828801719321%29.jpg",
+   credit:"Alexandru Panoiu", license:"CC BY 2.0", source:"https://commons.wikimedia.org/wiki/File:Baneasa_Shopping_City_(20160207_130045_1PS_0)_(28801719321).jpg"}]
 };
 const galleryIdx = {};
 function photosOf(a){
   if (Object.prototype.hasOwnProperty.call(PHOTOS, a.id)) return PHOTOS[a.id];
-  if (a.image_url) return [{src:a.image_url, credit:"האתר הרשמי", license:"האתר הרשמי", source:a.url || a.image_url, sourceLabel:"האתר הרשמי"}];
+  if (a.image_url) return [{src:a.image_url, credit:"מהקישור שהוצע", license:"רישיון לא ידוע", source:a.url || a.image_url, sourceLabel:"קישור ההצעה"}];
   return [];
 }
 
@@ -608,7 +696,13 @@ const PRICE_META = {
   "bran-castle":   {amount:100, currency:"RON", basis:"person",  from:false, status:"estimate"},
   "libearty":      {amount:95,  currency:"RON", basis:"person",  from:true,  status:"estimate"},
   "parc-aventura": {amount:125, currency:"RON", basis:"person",  from:false, status:"estimate"},
-  "seven-ladders": {amount:25,  currency:"RON", basis:"person",  from:false, status:"estimate"}
+  "seven-ladders": {amount:25,  currency:"RON", basis:"person",  from:false, status:"estimate"},
+  "karting-prejmer":{amount:100, currency:"RON", basis:"person", from:false, status:"estimate"},
+  "ebike-bran":    {amount:180, currency:"RON", basis:"person",  from:false, status:"estimate"},
+  "shooting-brasov":{amount:150, currency:"RON", basis:"person", from:false, status:"estimate"},
+  "salt-mine-slanic":{amount:60, currency:"RON", basis:"person", from:false, status:"estimate"},
+  "peles-castle":  {amount:100, currency:"RON", basis:"person",  from:false, status:"estimate"},
+  "therme-bucuresti":{amount:102, currency:"RON", basis:"person", from:false, status:"estimate"}
 };
 const OFFICIAL_OVERRIDE = {
   "atv-bran":"https://www.atv-moieciu.ro/",
@@ -618,7 +712,14 @@ const OFFICIAL_OVERRIDE = {
   "bran-castle":"https://www.bran-castle.com/",
   "libearty":"https://millionsoffriends.org/en/amp-libearty/visit-the-sanctuary/",
   "parc-aventura":"https://www.parc-aventura.ro/en/",
-  "seven-ladders":"https://www.canionul7scari.ro/?lang=en"
+  "seven-ladders":"https://www.canionul7scari.ro/?lang=en",
+  "karting-prejmer":"https://prejmer-raceway.com/tarife.php",
+  "ebike-bran":"https://e-bikerent.ro/",
+  "shooting-brasov":"https://www.arme-poligon.ro/poligon-de-tragere/",
+  "salt-mine-slanic":"https://salrom.ro/turism/salina-slanic-prahova/",
+  "peles-castle":"https://bilete.peles.ro/en/",
+  "therme-bucuresti":"https://www.therme.ro/tarife",
+  "baneasa-mall":"https://baneasa.ro/en/city-ilove"
 };
 const DURATION_OVERRIDE = {"bran-castle":2, "libearty":2.5};
 const NOTE_OVERRIDE = {
@@ -629,7 +730,14 @@ const NOTE_OVERRIDE = {
   "bran-castle":"משך משוער כ־2 שעות. המחיר מנובמבר–דצמבר 2026 ועלול להשתנות ליולי. עמוס בצהריים; מנהרת הזמן וחדרי העינויים לא בכל כרטיס.",
   "libearty":"סיור מודרך של שעתיים וחצי, סגור בימי שני. משתלב עם ערוץ זרנשטי באותו יום.",
   "parc-aventura":"16 מסלולי חבלים ואומגה מעל האגם, בכתובת Strada Paltinului 16 bis, Brașov. שעות הפתיחה ליולי 2027 טרם אומתו.",
-  "seven-ladders":"סולמות וגשרים בקניון, עונתי — אביב עד סתיו."
+  "seven-ladders":"סולמות וגשרים בקניון, עונתי — אביב עד סתיו.",
+  "karting-prejmer":"מסלול חיצוני 1.25 ק\"מ בתקן FIA. מחירון רשמי (דצמבר 2026): מבוגר לא־חבר 100 ליי למקצה, חבר 80/70/60. מרוץ פנימי בין האחים: Grand Prix ב־260 ליי לאדם.",
+  "ebike-bran":"השכרת אופני הרים חשמליים בפרדלוץ, דקות מהווילה. מחירון רשמי: 180 ליי ל־4 שעות, 280 ליום. להזמין לפחות 12 שעות מראש.",
+  "shooting-brasov":"מטווח מקורה, 6 עמדות, מגיל 18+. מחירון רשמי: אקדח 9 מ\"מ, 20 כדורים — 150 ליי לאדם. פתוח שני–שישי 08:00–20:00, שבת 09:00–17:00. חובה לתאם מראש.",
+  "salt-mine-slanic":"מכרה מלח תת־קרקעי ענק, כניסה אחרונה 15:30. מחיר רשמי: 60 ליי למבוגר. נסיעה ארוכה מהווילה — מתאים יותר כעצירה בדרך מאשר כטיול יום.",
+  "peles-castle":"עצירת יום חמישי בדרך לשדה. סיור מודרך כ־45 דקות, כרטיס לשעה קבועה מראש (לא ניתן לשינוי/החזר), סגור שני–שלישי ופתוח בחמישי. 100 ליי למבוגר.",
+  "therme-bucuresti":"עצירת יום חמישי ליד השדה. מחירי יום חמישי (דצמבר 2026): Galaxy מ־71 ליי ל־3 שעות, The Palm ‏102 ליי. צריך מגבת וחלוק.",
+  "baneasa-mall":"עצירת יום חמישי: קניון גדול כ־8 ק\"מ מהשדה, פתוח 10:00–22:00. תקציב קניות אישי, לא נספר בתקציב המשותף — לכן המחיר מסומן חסר בכוונה."
 };
 const BASIS_LABEL = {person:"לאדם", group:"לקבוצה כולה", vehicle:"לרכב", unknown:"בסיס לא ידוע"};
 const STATUS_LABEL = {confirmed:"סגור / מאומת", estimate:"אומדן", missing:"חסר"};
@@ -641,6 +749,8 @@ const DEFAULT_SETTINGS = {
   villa: {amount:14232, currency:"RON", status:"confirmed"},
   car:   {amount:2732, currency:"ILS", status:"confirmed", vehicles:1},
   flights:{amount:1400, currency:"ILS", status:"estimate"},
+  food:{amount:4200, currency:"RON", status:"estimate"},
+  fuel:{amount:900, currency:"RON", status:"estimate"},
   quantities: {"atv-bran":4}, /* שניים על כל טרקטורון, לפי המדריך; עריך */
   flight: {
     arrFlight:"09:00", arrExitMin:30, arrPickupMin:30, arrDriveMin:150,
@@ -733,7 +843,7 @@ function rateText(){
 }
 /* פענוח מחיר: מטא־נתונים לאטרקציות הפתיחה, אחרת טקסט המחיר מההצעה */
 function priceOf(a){
-  if (PRICE_META[a.id]) return Object.assign({}, PRICE_META[a.id]);
+  if (PRICE_META[a.id] && PRICE_META[a.id].amount != null) return Object.assign({}, PRICE_META[a.id]);
   const t = String(a.price || "").trim();
   if (!t) return null;
   if (/חינם/.test(t)) return {amount:0, currency:"RON", basis:"group", from:false, status:"estimate"};
@@ -804,12 +914,35 @@ let me = localStorage.getItem("romania_name") || "";
 let attractions = [], likes = [], comments = [], plan = []; // plan: {day, attraction_id}
 let sb = null, shared = false;
 const openComments = new Set();
+const openCards = new Set();
+let cardFilter = "all";
+let organizer = sessionStorage.getItem("romania_organizer") === "1";
+const ORGANIZER_CODE = "2027"; /* קוד מארגן בצד לקוח בלבד — לא אבטחה אמיתית, רק מניעת עריכה בטעות באתר משפחתי */
+const THURSDAY_IDS = ["peles-castle","therme-bucuresti","baneasa-mall"];
+const REVIEWS = {
+ "atv-bran":"https://www.tripadvisor.in/Attraction_Review-g608956-d23866380-Reviews-Atv_Moieciu-Bran_Brasov_County_Central_Romania_Transylvania.html",
+ "rafting-buzau":"https://www.tripadvisor.in/AttractionProductReview-g8788756-d32883318-River_Rafting_on_Buzau_River-Patarlagele_Buzau_County_Southeast_Romania.html",
+ "zarnesti-gorge":"https://www.tripadvisor.ca/Attraction_Review-g1913628-d12691076-Reviews-Prapastiile_Zarnestiului-Zarnesti_Brasov_County_Central_Romania_Transylvania.html",
+ "transfagarasan":"https://www.tripadvisor.co.uk/Attraction_Review-g815574-d586315-Reviews-Transfagarasan_Highway-Curtea_de_Arges_Arges_County_Southern_Romania.html",
+ "bran-castle":"https://www.tripadvisor.co.uk/Attraction_Review-g608956-d318167-Reviews-or1480-Bran_Castle-Bran_Brasov_County_Central_Romania_Transylvania.html",
+ "libearty":"https://www.tripadvisor.co.za/Attraction_Review-g1913628-d2249898-Reviews-or340-Libearty_Bear_Sanctuary_Zarnesti-Zarnesti_Brasov_County_Central_Romania_Tr.html",
+ "parc-aventura":"https://www.tripadvisor.co.uk/Attraction_Review-g295394-d2491401-Reviews-or10-Parc_Aventura_Brasov-Brasov_Brasov_County_Central_Romania_Transylvania.html",
+ "seven-ladders":"https://www.tripadvisor.co.uk/Attraction_Review-g3211422-d5026421-Reviews-or30-Seven_Ladders_Canyon-Timisul_de_Jos_Brasov_County_Central_Romania_Transylva.html",
+ "karting-prejmer":"https://www.tripadvisor.ie/Attraction_Review-g815578-d23544017-Reviews-Prejmer_Raceway-Prejmer_Brasov_County_Central_Romania_Transylvania.html",
+ "ebike-bran":"https://www.tripadvisor.co.nz/Attraction_Review-g608956-d24114807-Reviews-E_BikeRent-Bran_Brasov_County_Central_Romania_Transylvania.html",
+ "shooting-brasov":"https://www.tripadvisor.ca/Attraction_Review-g295394-d34598986-Reviews-Poligon_de_tragere_ULTRA_ARMORY-Brasov_Brasov_County_Central_Romania_Transylvani.html",
+ "salt-mine-slanic":"https://www.tripadvisor.ca/Attraction_Review-g3178792-d3138263-Reviews-Unirea_Salt_Mine-Slanic_Prahova_County_Southern_Romania.html",
+ "peles-castle":"https://www.tripadvisor.co.uk/Attraction_Review-g315907-d318367-Reviews-or340-Peles_Castle-Sinaia_Prahova_County_Southern_Romania.html",
+ "therme-bucuresti":"https://www.tripadvisor.co.uk/Attraction_Review-g4324155-d9594371-Reviews-or20-Therme_Bucuresti-Balotesti_Ilfov_County_Southern_Romania.html",
+ "baneasa-mall":"https://www.tripadvisor.ca/Attraction_Review-g294458-d6892590-Reviews-or10-Baneasa_Shopping_City-Bucharest.html"
+};
+const isVote = c => /^\[VOTE:[123]\]/.test(String(c.body||""));
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const likesOf = id => likes.filter(l => l.attraction_id === id);
-const commentsOf = id => comments.filter(c => c.attraction_id === id)
+const commentsOf = id => comments.filter(c => c.attraction_id === id && !isVote(c))
   .sort((a,b) => String(a.created_at).localeCompare(String(b.created_at)));
 
 function fmtDrive(min){
@@ -907,10 +1040,18 @@ function renderNames(){
 }
 
 function renderCards(){
-  const sorted = attractions.slice().sort((x,y) =>
+  let sorted = attractions.slice();
+  if (cardFilter === "mine") sorted = sorted.filter(a => me && a.proposer === me);
+  const priceRon = a => { const p = priceOf(a); return p ? (toRon(p.amount, p.currency) ?? Infinity) : Infinity; };
+  if (cardFilter === "distance") sorted.sort((x,y) =>
+    (Number(x.drive_min) ?? 1e9) - (Number(y.drive_min) ?? 1e9) ||
+    String(x.name).localeCompare(String(y.name), "he"));
+  else if (cardFilter === "price") sorted.sort((x,y) =>
+    priceRon(x) - priceRon(y) || String(x.name).localeCompare(String(y.name), "he"));
+  else sorted.sort((x,y) =>
     likesOf(y.id).length - likesOf(x.id).length ||
     String(x.name).localeCompare(String(y.name), "he"));
-  $("#listTitle").textContent = `כל ההצעות (${sorted.length})`;
+  $("#listTitle").textContent = `כל ההצעות (${attractions.length})`;
   $("#cards").innerHTML = sorted.map(a => {
     const ls = likesOf(a.id), mine = me && ls.some(l => l.name === me);
     const cs = commentsOf(a.id);
@@ -947,10 +1088,28 @@ function renderCards(){
            <p><b>אין תמונה מורשית של המקום בפועל</b><br>
            לא שמנו תמונה של מקום אחר. אפשר לראות תמונות באתר הרשמי.</p>
          </div>`;
-    return `<article class="card">
+    const pending = (!pr || !photos.length)
+      ? `<span class="pending-tag">ממתין להשלמה${!pr ? " · מחיר" : ""}${!photos.length ? " · תמונה" : ""}</span>` : "";
+    const libeartyWarn = a.id === "libearty"
+      ? `<p class="warn" role="alert">⚠ <b>חובה להזמין מראש:</b> סיור מודרך בשעה קבועה, מקומות מוגבלים,
+         והכרטיסים נפתחים רק כ־10 ימים לפני. ליום שלישי 6.7.2027 — להזמין סביב <b>26.6.2027</b> ולא לחכות.</p>` : "";
+    const thumb = photos.length ? `<img src="${esc(photos[0].src)}" alt="" loading="lazy">` : `<img alt="">`;
+    const summaryMeta = [fmtDrive(a.drive_min),
+      pr ? fmtMoneyRon(toRon(pr.amount, pr.currency), pr.from) + " " + BASIS_LABEL[pr.basis] : "מחיר חסר",
+      "❤ " + ls.length].filter(Boolean).join(" · ");
+    return `<article class="card ${openCards.has(a.id) ? "open" : ""}">
+      <button type="button" class="card-summary" data-open="${esc(a.id)}" aria-expanded="${openCards.has(a.id)}">
+        ${thumb}
+        <span class="cs-main"><h3>${esc(a.name)}</h3>
+        <span class="cs-meta">${esc(summaryMeta)}</span> ${pending}</span>
+        <span aria-hidden="true">▾</span>
+      </button>
+      <div class="card-full">
       ${gallery}
       <div class="card-body">
-        <h3>${esc(a.name)}</h3>
+        <h3>${esc(a.name)} ${pending}</h3>
+        <button type="button" class="btn ghost small" data-close="${esc(a.id)}">קיפול הכרטיס ▴</button>
+        ${libeartyWarn}
         <div class="meta">${tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
         <ul class="facts">${facts.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
         ${priceBox}
@@ -959,6 +1118,7 @@ function renderCards(){
         <div class="links">
           ${(OFFICIAL_OVERRIDE[a.id] || a.url) ? `<a href="${esc(OFFICIAL_OVERRIDE[a.id] || a.url)}" target="_blank" rel="noopener">לאתר האטרקציה ↗</a>` : ""}
           <a href="${esc(mapsUrl(a))}" target="_blank" rel="noopener">מסלול מהווילה במפות ↗</a>
+          ${REVIEWS[a.id] ? `<a href="${esc(REVIEWS[a.id])}" target="_blank" rel="noopener">ביקורות ↗</a>` : ""}
         </div>
         <div class="card-actions">
           <button type="button" class="like-btn" data-like="${esc(a.id)}" aria-pressed="${!!mine}"
@@ -976,12 +1136,19 @@ function renderCards(){
             <button class="btn small" type="submit">שליחה</button>
           </form>
         </div>
+        ${organizer ? editBox(a) : ""}
+      </div>
       </div>
     </article>`;
-  }).join("") || `<p class="hint">אין הצעות עדיין — תהיו הראשונים.</p>`;
+  }).join("") || `<p class="hint">${cardFilter === "mine" ? "אין הצעות שלך עדיין — אפשר להוסיף למעלה." : "אין הצעות עדיין — תהיו הראשונים."}</p>`;
 
   document.querySelectorAll("[data-like]").forEach(b =>
     b.addEventListener("click", () => toggleLike(b.dataset.like)));
+  document.querySelectorAll("[data-open]").forEach(b =>
+    b.addEventListener("click", () => { openCards.add(b.dataset.open); renderCards(); }));
+  document.querySelectorAll("[data-close]").forEach(b =>
+    b.addEventListener("click", () => { openCards.delete(b.dataset.close); renderCards(); }));
+  bindEditBoxes();
   document.querySelectorAll("[data-comments]").forEach(b =>
     b.addEventListener("click", () => {
       const id = b.dataset.comments;
@@ -1080,7 +1247,8 @@ function renderDays(){
         warnings.push("הטרנספגרשאן הוא 7 שעות נסיעה נטו בלי עצירות — לא הגיוני לשלב איתו אטרקציה נוספת באותו יום.");
       if (!sel.some(isFullDay) && estH > d.windowHours)
         warnings.push(`ההערכה (כ־${estH.toFixed(1)} שעות) חורגת מחלון הזמן של היום (כ־${Number(d.windowHours).toFixed(1)} שעות) — כדאי להוריד אטרקציה.`);
-      if (d.short) sel.filter(a => Number(a.drive_min) > 60).forEach(a =>
+      if (d.short) sel.filter(a => Number(a.drive_min) > 60 &&
+          !(d.flight === "departure" && THURSDAY_IDS.includes(a.id))).forEach(a =>
         warnings.push(`${a.name} רחוקה מהווילה (${fmtDrive(a.drive_min)}) — לא הגיוני ביום קצר של טיסה.`));
       if (d.day === "2027-07-05" && chosen.includes("libearty"))
         warnings.push("שמורת הדובים ליבארטי סגורה בימי שני — להזיז ליום אחר.");
@@ -1115,8 +1283,165 @@ function renderDays(){
     ch.addEventListener("click", () => togglePlan(ch.dataset.day, ch.dataset.attr)));
 }
 
+
+/* ---------- ספירה לאחור, ברכה, מי הגיב, שיתוף ---------- */
+const KEY_DATES = [
+  ["2027-01-31", "סגירת הצעות והצבעה"],
+  ["2027-05-27", "תשלום הווילה"],
+  ["2027-06-04", "סוף ביטול חינם לווילה"],
+  ["2027-06-26", "הזמנת כרטיסי ליבארטי (10 ימים לפני)"],
+  ["2027-07-04", "יוצאים לרומניה ✈"]
+];
+function renderCountdown(){
+  const box = $("#countdown"); if (!box) return;
+  const today = new Date(); today.setHours(0,0,0,0);
+  box.innerHTML = KEY_DATES.map(([d,label]) => {
+    const days = Math.round((new Date(d + "T00:00:00") - today) / 86400000);
+    const when = new Date(d + "T00:00:00").toLocaleDateString("he-IL");
+    return `<div class="cd-card"><b>${days > 0 ? "עוד " + days + " ימים" : days === 0 ? "היום!" : "עבר"}</b>
+      <span>${esc(label)} · ${esc(when)}</span></div>`;
+  }).join("");
+}
+function renderGreeting(){
+  const g = $("#greet"); if (!g) return;
+  g.hidden = !me;
+  if (me) $("#greetText").textContent = "שלום " + me + " 👋";
+}
+function renderWho(){
+  const box = $("#whoReacted"); if (!box) return;
+  const reacted = BROTHERS.filter(n =>
+    likes.some(l => l.name === n) || comments.some(c => c.name === n && !isVote(c)) ||
+    attractions.some(a => a.proposer === n && a.id.startsWith("a-")));
+  const notYet = BROTHERS.filter(n => !reacted.includes(n));
+  box.innerHTML =
+    `<p>✅ הגיבו / עשו לייק: <b>${esc(reacted.join(", ") || "אף אחד עדיין")}</b></p>
+     <p>⏳ עוד לא נכנסו: <b>${esc(notYet.join(", ") || "כולם בפנים!")}</b></p>`;
+  const wa = $("#waShare");
+  if (wa){
+    const text = "האחים ברנשטיין ברומניה 2027 🇷🇴 הציעו אטרקציות, עשו לייק והצביעו 3-2-1 עד 31.1.2027: " +
+      "https://hagibernstein-commits.github.io/romania-2027-planner/";
+    wa.href = "https://wa.me/?text=" + encodeURIComponent(text);
+  }
+}
+
+/* ---------- הצבעה מדורגת 3-2-1 (נשמרת ב-comments עם סימון [VOTE]) ---------- */
+function votesOf(){
+  const byName = {};
+  comments.filter(isVote).forEach(c => {
+    const pts = Number(c.body.match(/\[VOTE:([123])\]/)[1]);
+    byName[c.name] = byName[c.name] || {};
+    byName[c.name][pts] = c.attraction_id;
+  });
+  return byName;
+}
+function renderVote(){
+  const form = $("#voteForm"), res = $("#voteResults");
+  if (!form || !res) return;
+  const mine = (me && votesOf()[me]) || {};
+  const opts = sel => `<option value="">— בחרו —</option>` + attractions.slice()
+    .sort((x,y) => String(x.name).localeCompare(String(y.name), "he"))
+    .map(a => `<option value="${esc(a.id)}" ${sel === a.id ? "selected" : ""}>${esc(a.name)}</option>`).join("");
+  form.innerHTML = [3,2,1].map(pts => `
+    <div class="vote-row"><label for="vote${pts}">${pts === 3 ? "מקום ראשון · 3 נקודות" : pts === 2 ? "מקום שני · 2 נקודות" : "מקום שלישי · נקודה אחת"}</label>
+    <select id="vote${pts}" data-vote="${pts}" ${me ? "" : "disabled"}>${opts(mine[pts])}</select></div>`).join("")
+    + (me ? "" : `<p class="hint">קודם בוחרים שם למעלה כדי להצביע.</p>`);
+  form.querySelectorAll("[data-vote]").forEach(sel =>
+    sel.addEventListener("change", () => castVote(Number(sel.dataset.vote), sel.value)));
+  const totals = {};
+  Object.values(votesOf()).forEach(v => Object.entries(v).forEach(([pts,id]) => {
+    totals[id] = (totals[id] || 0) + Number(pts);
+  }));
+  const rows = Object.entries(totals).sort((a,b) => b[1] - a[1])
+    .map(([id,pts]) => {
+      const a = attractions.find(x => x.id === id);
+      return a ? `<tr><td>${esc(a.name)}</td><td><b>${pts}</b></td></tr>` : "";
+    }).join("");
+  const voters = Object.keys(votesOf());
+  res.innerHTML = rows
+    ? `<table class="vote-results"><tr><th>אטרקציה</th><th>נקודות</th></tr>${rows}</table>
+       <p class="hint">הצביעו עד כה: ${esc(voters.join(", "))} (${voters.length} מתוך ${BROTHERS.length})</p>`
+    : `<p class="hint">עוד אין הצבעות — תהיו הראשונים.</p>`;
+}
+async function castVote(points, attractionId){
+  if (needName()) return;
+  const st = $("#voteStatus");
+  const old = comments.filter(c => isVote(c) && c.name === me &&
+    Number(c.body.match(/\[VOTE:([123])\]/)[1]) === points);
+  const dup = attractionId && comments.some(c => isVote(c) && c.name === me &&
+    c.attraction_id === attractionId &&
+    Number(c.body.match(/\[VOTE:([123])\]/)[1]) !== points);
+  if (dup){ st.textContent = "אי אפשר לבחור אותה אטרקציה פעמיים."; st.className = "status err"; renderVote(); return; }
+  if (shared){
+    for (const o of old){
+      const {error} = await sb.from("comments").delete().eq("id", o.id);
+      if (error){ st.textContent = "לא הצלחנו לשמור את ההצבעה."; st.className = "status err"; return; }
+    }
+    if (attractionId){
+      const {data, error} = await sb.from("comments")
+        .insert({attraction_id:attractionId, name:me, body:"[VOTE:" + points + "]"}).select().single();
+      if (error){ st.textContent = "לא הצלחנו לשמור את ההצבעה."; st.className = "status err"; return; }
+      comments = comments.filter(c => !old.includes(c));
+      if (data) comments.push(data);
+    } else comments = comments.filter(c => !old.includes(c));
+  } else {
+    comments = comments.filter(c => !old.includes(c));
+    if (attractionId) comments.push({id:Date.now(), attraction_id:attractionId, name:me,
+      body:"[VOTE:" + points + "]", created_at:new Date().toISOString()});
+  }
+  st.textContent = "ההצבעה נשמרה ✓"; st.className = "status";
+  saveLocal(); renderVote(); renderWho();
+}
+
+/* ---------- מצב עריכה למארגן ---------- */
+function editBox(a){
+  return `<div class="edit-box">
+    <h4>עריכת מארגן</h4>
+    <label>שם<input type="text" data-edit="name" value="${esc(a.name)}"></label>
+    <label>מחיר (טקסט, למשל: 100 ליי לאדם)<input type="text" data-edit="price" value="${esc(a.price || "")}"></label>
+    <label>קישור לאתר<input type="url" data-edit="url" value="${esc(a.url || "")}" dir="ltr"></label>
+    <label>קישור לתמונה<input type="url" data-edit="image_url" value="${esc(a.image_url || "")}" dir="ltr"></label>
+    <div class="form-actions">
+      <button type="button" class="btn small" data-save-edit="${esc(a.id)}">שמירת עריכה</button>
+      <button type="button" class="btn ghost small" data-delete-attr="${esc(a.id)}">מחיקת הצעה</button>
+    </div>
+    <p class="status" data-edit-status="${esc(a.id)}" role="status"></p>
+  </div>`;
+}
+function bindEditBoxes(){
+  document.querySelectorAll("[data-save-edit]").forEach(b =>
+    b.addEventListener("click", async () => {
+      const id = b.dataset.saveEdit;
+      const box = b.closest(".edit-box");
+      const get = k => box.querySelector(`[data-edit="${k}"]`).value.trim();
+      const patch = {name:get("name"), price:get("price") || null,
+                     url:get("url") || null, image_url:get("image_url") || null};
+      const st = box.querySelector("[data-edit-status]");
+      if (shared){
+        const {error} = await sb.from("attractions").update(patch).eq("id", id);
+        if (error){ st.textContent = "השמירה נכשלה."; st.className = "status err"; return; }
+      }
+      Object.assign(attractions.find(x => x.id === id), patch);
+      saveLocal(); renderAll();
+    }));
+  document.querySelectorAll("[data-delete-attr]").forEach(b =>
+    b.addEventListener("click", async () => {
+      const id = b.dataset.deleteAttr;
+      const a = attractions.find(x => x.id === id);
+      if (!confirm("למחוק את ההצעה \"" + (a ? a.name : id) + "\"? הלייקים והתגובות שלה יימחקו גם הם.")) return;
+      if (shared){
+        const {error} = await sb.from("attractions").delete().eq("id", id);
+        if (error){ alert("המחיקה נכשלה."); return; }
+      }
+      attractions = attractions.filter(x => x.id !== id);
+      likes = likes.filter(l => l.attraction_id !== id);
+      comments = comments.filter(c => c.attraction_id !== id);
+      plan = plan.filter(p => p.attraction_id !== id);
+      saveLocal(); renderAll();
+    }));
+}
+
 function renderAll(){
-  renderNames(); renderCards(); renderDays(); renderBudget();
+  renderNames(); renderGreeting(); renderCountdown(); renderWho(); renderCards(); renderVote(); renderDays(); renderBudget();
   const rl = $("#rateLine"); if (rl) rl.textContent = rateText();
   const fr = $("#footerRate"); if (fr) fr.textContent = rateText();
   document.querySelectorAll("[data-money-ron]").forEach(el => {
@@ -1143,6 +1468,8 @@ function budgetLines(){
   fixed("car", "רכב שכור", settings.car, "vehicle",
         Math.max(1, Number(settings.car.vehicles) || 1), "רכבים");
   fixed("flights", "טיסות", settings.flights || {}, "person", group, "אחים");
+  fixed("food", "אוכל (בישול עצמי כשר בווילה, אומדן)", settings.food || {}, "group", 1, "");
+  fixed("fuel", "דלק וחניה (אומדן)", settings.fuel || {}, "group", 1, "");
 
   const counts = {};
   plan.forEach(x => { counts[x.attraction_id] = (counts[x.attraction_id] || 0) + 1; });
@@ -1246,6 +1573,10 @@ const SETTING_FIELDS = [
   ["setFlightsAmount", () => settings.flights.amount, v => settings.flights.amount = v],
   ["setFlightsCurrency", () => settings.flights.currency, v => settings.flights.currency = v],
   ["setFlightsStatus", () => settings.flights.status, v => settings.flights.status = v],
+  ["setFoodAmount", () => (settings.food||{}).amount, v => {settings.food=settings.food||{}; settings.food.amount=v; settings.food.status="estimate";}],
+  ["setFoodCurrency", () => (settings.food||{}).currency, v => {settings.food=settings.food||{}; settings.food.currency=v;}],
+  ["setFuelAmount", () => (settings.fuel||{}).amount, v => {settings.fuel=settings.fuel||{}; settings.fuel.amount=v; settings.fuel.status="estimate";}],
+  ["setFuelCurrency", () => (settings.fuel||{}).currency, v => {settings.fuel=settings.fuel||{}; settings.fuel.currency=v;}],
   ["setArrFlight", () => settings.flight.arrFlight, v => settings.flight.arrFlight = v],
   ["setArrExit", () => settings.flight.arrExitMin, v => settings.flight.arrExitMin = Number(v) || 0],
   ["setArrPickup", () => settings.flight.arrPickupMin, v => settings.flight.arrPickupMin = Number(v) || 0],
@@ -1390,11 +1721,37 @@ document.addEventListener("keydown", ev => {
   if (ev.key === "Escape") $("#lightbox").classList.remove("open");
 });
 
+$("#switchName").addEventListener("click", () => {
+  document.querySelector("#whoTitle").scrollIntoView({behavior:"smooth"});
+});
+document.querySelectorAll("#filters [data-filter]").forEach(b =>
+  b.addEventListener("click", () => {
+    cardFilter = b.dataset.filter;
+    document.querySelectorAll("#filters [data-filter]").forEach(x =>
+      x.setAttribute("aria-pressed", String(x === b)));
+    renderCards();
+  }));
+$("#organizerBtn").addEventListener("click", () => {
+  if (organizer){
+    organizer = false; sessionStorage.removeItem("romania_organizer");
+    $("#organizerBtn").textContent = "מצב עריכה למארגן"; renderCards(); return;
+  }
+  const code = prompt("קוד מארגן:");
+  if (code === ORGANIZER_CODE){
+    organizer = true; sessionStorage.setItem("romania_organizer", "1");
+    $("#organizerBtn").textContent = "יציאה ממצב עריכה";
+    alert("מצב עריכה פעיל: בכל כרטיס פתוח אפשר לערוך שם, מחיר, קישור ותמונה, או למחוק. שימו לב: הקוד בצד לקוח בלבד — זו לא אבטחה אמיתית, רק מניעת עריכה בטעות.");
+    renderCards();
+  } else if (code !== null) alert("קוד שגוי.");
+});
+if (organizer) $("#organizerBtn").textContent = "יציאה ממצב עריכה";
+
 init();
 </script>
 
 <nav class="floatnav" aria-label="ניווט">
   <a href="#listTitle">אטרקציות</a>
+  <a href="#voteTitle">הצבעה</a>
   <a href="#draftTitle">טיוטה</a>
   <a href="#planTitle">ימים</a>
   <a href="#budgetTitle">תקציב</a>
