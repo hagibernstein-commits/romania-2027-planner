@@ -584,7 +584,8 @@ const PHOTOS = {
 const galleryIdx = {};
 function photosOf(a){
   if (Object.prototype.hasOwnProperty.call(PHOTOS, a.id)) return PHOTOS[a.id];
-  return []; /* תמונה בלי פרטי רישיון לא מוצגת */
+  if (a.image_url) return [{src:a.image_url, credit:"האתר הרשמי", license:"האתר הרשמי", source:a.url || a.image_url, sourceLabel:"האתר הרשמי"}];
+  return [];
 }
 
 
