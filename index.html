@@ -171,6 +171,11 @@
   .cd-card span{color:var(--muted);font-size:14px}
   .greet{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 0;font-size:19px;font-weight:700}
   .filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+  .search-row{display:flex;gap:8px;margin:0 0 12px}
+  .search-row input{flex:1;min-width:0;min-height:50px;border-radius:999px;padding-inline:18px}
+  .search-row .btn{flex:none;min-height:50px}
+  .my-vote-tag{background:var(--good);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+  .card.my-vote{border-color:var(--good);box-shadow:0 0 0 1.5px var(--good)}
   .card-summary{display:flex;gap:12px;align-items:center;padding:12px;cursor:pointer;background:none;border:none;width:100%;text-align:right;font-family:inherit;color:inherit}
   .card-summary img{width:96px;height:64px;object-fit:cover;border-radius:10px;flex:none;background:var(--chip)}
   .card-summary .cs-main{flex:1;min-width:0}
@@ -297,6 +302,11 @@
     <p class="eyebrow">ההצעות</p>
     <h2 id="listTitle">כל ההצעות</h2>
     <p class="hint" id="listHint">כרטיס מקופל נפתח בלחיצה. ממוין לפי מספר הלייקים.</p>
+    <div class="search-row">
+      <input type="search" id="cardSearch" placeholder="חיפוש הצעה… (למשל: דובים, קארטינג, מים)" aria-label="חיפוש בהצעות" autocomplete="off">
+      <button type="button" class="btn ghost small" id="clearSearch" hidden>נקה ✕</button>
+    </div>
+    <p class="hint" id="searchStatus" role="status" hidden></p>
     <div class="filters" id="filters" role="group" aria-label="סינון ומיון">
       <button type="button" class="chip" data-filter="all" aria-pressed="true">הכול</button>
       <button type="button" class="chip" data-filter="mine" aria-pressed="false">ההצעות שלי</button>
@@ -916,6 +926,7 @@ let sb = null, shared = false;
 const openComments = new Set();
 const openCards = new Set();
 let cardFilter = "all";
+let cardSearch = "";
 let organizer = sessionStorage.getItem("romania_organizer") === "1";
 const ORGANIZER_CODE = "2027"; /* קוד מארגן בצד לקוח בלבד — לא אבטחה אמיתית, רק מניעת עריכה בטעות באתר משפחתי */
 const THURSDAY_IDS = ["peles-castle","therme-bucuresti","baneasa-mall"];
@@ -1042,6 +1053,14 @@ function renderNames(){
 function renderCards(){
   let sorted = attractions.slice();
   if (cardFilter === "mine") sorted = sorted.filter(a => me && a.proposer === me);
+  const norm = t => String(t || "").toLowerCase().replace(/[\u0591-\u05c7]/g, "").trim();
+  const terms = norm(cardSearch).split(/\s+/).filter(Boolean);
+  if (terms.length) sorted = sorted.filter(a => {
+    const hay = norm([a.name, a.category, a.proposer, a.note, a.maps_query, a.effort].join(" "));
+    return terms.every(t => hay.includes(t));
+  });
+  const myVotePts = {};
+  if (me) Object.values(votesOf()[me] || {}).forEach(v => { myVotePts[v.id] = v.pts; });
   const priceRon = a => { const p = priceOf(a); return p ? (toRon(p.amount, p.currency) ?? Infinity) : Infinity; };
   if (cardFilter === "distance") sorted.sort((x,y) =>
     (Number(x.drive_min) ?? 1e9) - (Number(y.drive_min) ?? 1e9) ||
@@ -1051,7 +1070,16 @@ function renderCards(){
   else sorted.sort((x,y) =>
     likesOf(y.id).length - likesOf(x.id).length ||
     String(x.name).localeCompare(String(y.name), "he"));
-  $("#listTitle").textContent = `כל ההצעות (${attractions.length})`;
+  $("#listTitle").textContent = sorted.length === attractions.length
+    ? `כל ההצעות (${attractions.length})`
+    : `כל ההצעות (${sorted.length} מתוך ${attractions.length})`;
+  const ss = $("#searchStatus");
+  if (ss){
+    ss.hidden = !terms.length;
+    ss.textContent = terms.length
+      ? (sorted.length ? `נמצאו ${sorted.length} הצעות עבור "${cardSearch.trim()}"` : `לא נמצאו הצעות עבור "${cardSearch.trim()}"`)
+      : "";
+  }
   $("#cards").innerHTML = sorted.map(a => {
     const ls = likesOf(a.id), mine = me && ls.some(l => l.name === me);
     const cs = commentsOf(a.id);
@@ -1097,17 +1125,19 @@ function renderCards(){
     const summaryMeta = [fmtDrive(a.drive_min),
       pr ? fmtMoneyRon(toRon(pr.amount, pr.currency), pr.from) + " " + BASIS_LABEL[pr.basis] : "מחיר חסר",
       "❤ " + ls.length].filter(Boolean).join(" · ");
-    return `<article class="card ${openCards.has(a.id) ? "open" : ""}">
+    const voteTag = myVotePts[a.id]
+      ? `<span class="my-vote-tag">★ הבחירה שלי · ${myVotePts[a.id]} נק׳</span>` : "";
+    return `<article class="card ${openCards.has(a.id) ? "open" : ""} ${myVotePts[a.id] ? "my-vote" : ""}">
       <button type="button" class="card-summary" data-open="${esc(a.id)}" aria-expanded="${openCards.has(a.id)}">
         ${thumb}
         <span class="cs-main"><h3>${esc(a.name)}</h3>
-        <span class="cs-meta">${esc(summaryMeta)}</span> ${pending}</span>
+        <span class="cs-meta">${esc(summaryMeta)}</span> ${voteTag} ${pending}</span>
         <span aria-hidden="true">▾</span>
       </button>
       <div class="card-full">
       ${gallery}
       <div class="card-body">
-        <h3>${esc(a.name)} ${pending}</h3>
+        <h3>${esc(a.name)} ${voteTag} ${pending}</h3>
         <button type="button" class="btn ghost small" data-close="${esc(a.id)}">קיפול הכרטיס ▴</button>
         ${libeartyWarn}
         <div class="meta">${tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
@@ -1140,7 +1170,15 @@ function renderCards(){
       </div>
       </div>
     </article>`;
-  }).join("") || `<p class="hint">${cardFilter === "mine" ? "אין הצעות שלך עדיין — אפשר להוסיף למעלה." : "אין הצעות עדיין — תהיו הראשונים."}</p>`;
+  }).join("") || (terms.length
+    ? `<p class="hint">לא נמצאו הצעות עבור "${esc(cardSearch.trim())}". <button type="button" class="btn ghost small" data-clear-search>ניקוי החיפוש</button></p>`
+    : `<p class="hint">${cardFilter === "mine" ? "אין הצעות שלך עדיין — אפשר להוסיף למעלה." : "אין הצעות עדיין — תהיו הראשונים."}</p>`);
+  document.querySelectorAll("[data-clear-search]").forEach(b =>
+    b.addEventListener("click", () => {
+      cardSearch = ""; const inp = $("#cardSearch"); if (inp) inp.value = "";
+      const cb = $("#clearSearch"); if (cb) cb.hidden = true;
+      renderCards(); if (inp) inp.focus();
+    }));
 
   document.querySelectorAll("[data-like]").forEach(b =>
     b.addEventListener("click", () => toggleLike(b.dataset.like)));
@@ -1390,7 +1428,7 @@ async function castVote(slot, points, attractionId){
       body:"[VOTE:" + slot + ":" + points + "]", created_at:new Date().toISOString()});
   }
   st.textContent = "ההצבעה נשמרה ✓"; st.className = "status";
-  saveLocal(); renderVote(); renderWho();
+  saveLocal(); renderVote(); renderWho(); renderCards();
 }
 
 /* ---------- מצב עריכה למארגן ---------- */
@@ -1724,6 +1762,15 @@ document.addEventListener("keydown", ev => {
 
 $("#switchName").addEventListener("click", () => {
   document.querySelector("#whoTitle").scrollIntoView({behavior:"smooth"});
+});
+$("#cardSearch").addEventListener("input", ev => {
+  cardSearch = ev.target.value;
+  $("#clearSearch").hidden = !cardSearch;
+  renderCards();
+});
+$("#clearSearch").addEventListener("click", () => {
+  cardSearch = ""; $("#cardSearch").value = ""; $("#clearSearch").hidden = true;
+  renderCards(); $("#cardSearch").focus();
 });
 document.querySelectorAll("#filters [data-filter]").forEach(b =>
   b.addEventListener("click", () => {
