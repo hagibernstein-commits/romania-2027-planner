@@ -192,10 +192,8 @@
   .vote-row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
   .vote-results{width:100%;border-collapse:collapse}
   .vote-results td,.vote-results th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
-  .who-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .who-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
   .edit-box{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
-  @media (max-width:480px){.who-grid{grid-template-columns:1fr}.card-summary img,.card-summary .cs-ph{width:76px;height:54px}}
+  @media (max-width:480px){.card-summary img,.card-summary .cs-ph{width:76px;height:54px}}
 </style>
 </head>
 <body>
@@ -227,13 +225,6 @@
     <h2 id="whoTitle">קודם כול — מי אתה?</h2>
     <p class="hint">בוחרים שם כדי להציע, לעשות לייק ולהגיב. בלי סיסמה — סומכים אחד על השני.</p>
     <div class="names" id="names"></div>
-    <div class="who-grid" style="margin-top:18px">
-      <div class="who-card"><h3>מי כבר הגיב</h3><div id="whoReacted"><p class="hint">טוען…</p></div></div>
-      <div class="who-card"><h3>להזיז את האחים</h3>
-        <p class="hint">שולחים את הקישור לקבוצת הוואטסאפ עם הודעה מוכנה.</p>
-        <a class="btn" id="waShare" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">שיתוף בוואטסאפ</a>
-      </div>
-    </div>
   </section>
 
   <section aria-labelledby="addTitle">
@@ -1403,23 +1394,6 @@ function renderGreeting(){
   g.hidden = !me;
   if (me) $("#greetText").textContent = "שלום " + me + " 👋";
 }
-function renderWho(){
-  const box = $("#whoReacted"); if (!box) return;
-  const reacted = BROTHERS.filter(n =>
-    likes.some(l => l.name === n) || comments.some(c => c.name === n && !isVote(c)) ||
-    attractions.some(a => a.proposer === n && a.id.startsWith("a-")));
-  const notYet = BROTHERS.filter(n => !reacted.includes(n));
-  box.innerHTML =
-    `<p>✅ הגיבו / עשו לייק: <b>${esc(reacted.join(", ") || "אף אחד עדיין")}</b></p>
-     <p>⏳ עוד לא נכנסו: <b>${esc(notYet.join(", ") || "כולם בפנים!")}</b></p>`;
-  const wa = $("#waShare");
-  if (wa){
-    const text = "האחים ברנשטיין ברומניה 2027 🇷🇴 הציעו אטרקציות, עשו לייק והצביעו 3-2-1-1-1 עד 31.1.2027: " +
-      "https://hagibernstein-commits.github.io/romania-2027-planner/";
-    wa.href = "https://wa.me/?text=" + encodeURIComponent(text);
-  }
-}
-
 /* ---------- הצבעה מדורגת 3-2-1-1-1 (נשמרת ב-comments עם סימון [VOTE]) ---------- */
 function votesOf(){
   const byName = {};
@@ -1489,7 +1463,7 @@ async function castVote(slot, points, attractionId){
       body:"[VOTE:" + slot + ":" + points + "]", created_at:new Date().toISOString()});
   }
   st.textContent = "ההצבעה נשמרה ✓"; st.className = "status";
-  saveLocal(); renderVote(); renderWho(); renderCards();
+  saveLocal(); renderVote(); renderCards();
 }
 
 /* ---------- מצב עריכה למארגן ---------- */
@@ -1541,7 +1515,7 @@ function bindEditBoxes(){
 }
 
 function renderAll(){
-  renderNames(); renderGreeting(); renderCountdown(); renderWho(); renderCards(); renderVote(); renderDays(); renderBudget();
+  renderNames(); renderGreeting(); renderCountdown(); renderCards(); renderVote(); renderDays(); renderBudget();
   const rl = $("#rateLine"); if (rl) rl.textContent = rateText();
   const fr = $("#footerRate"); if (fr) fr.textContent = rateText();
   document.querySelectorAll("[data-money-ron]").forEach(el => {
